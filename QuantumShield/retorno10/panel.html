@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Retorno M1-01 · Laboratorio privado</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#143143;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:clamp(14px,4vw,48px)}
+header{padding:clamp(20px,4vw,38px);background:#112d41;color:white;border-radius:24px}
+header small{color:#8aead3;font-size:13px;font-weight:750;letter-spacing:.09em}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,40px);line-height:1.15;letter-spacing:-.035em;margin:12px 0}
+header p{max-width:68ch;color:#def2f5}h2{font-size:21px;line-height:1.2;margin:10px 0}
+article small{color:#166854;font-weight:700;letter-spacing:.075em}
+article p,footer{color:#485c6a;font-size:14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0;align-items:start}
+article{background:#fff;border:1px solid #d3e2e8;border-radius:18px;padding:clamp(16px,3vw,26px);min-width:0}
+label{display:block;margin:16px 0 5px;font-weight:650;font-size:14px}
+input,button{font:inherit;max-width:100%}
+input:not([type=checkbox]){display:block;width:100%;border:1px solid #9eb8c3;border-radius:9px;padding:11px;font-size:15px}
+input[type=checkbox]{vertical-align:middle;width:18px;height:18px;accent-color:#136656}
+input[type=file]::file-selector-button{font:inherit;color:#0a5b53;background:#e0f5ef;border:0;border-radius:6px;padding:6px 10px;margin-right:10px}
+button{border:0;border-radius:10px;background:#106956;color:white;padding:12px 18px;font-weight:650;cursor:pointer;margin-top:16px}
+:focus-visible{outline:3px solid #dc7e31;outline-offset:3px}
+button:disabled{opacity:.6}output{display:block;margin:16px 0 10px;background:#eef4f6;color:#294b5b;border-radius:10px;padding:12px;font-size:14px;font-weight:630;overflow-wrap:anywhere}
+output[data-kind=ok]{background:#dff6eb;color:#134d37}output[data-kind=error]{background:#fbe9e7;color:#90291a}output[data-kind=repeat]{background:#fff0d2;color:#754400}
+footer button{background:white;color:#16384a;border:1px solid #9eb8c3}
+@media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><small>LABORATORIO PRIVADO · X1 Y MAC</small>
+<h1>Retorno del ensayo M1-01</h1>
+<p>Comprueba cada entrega por separado. El verificador funciona sin conexión. No pide la frase de recuperación ni el lote cifrado.</p></header>
+<section>
+<article>
+<small>01 · QUANTUMSHIELD</small><h2>Declaración firmada</h2>
+<p>Selecciona el archivo que guardaste en la X1 y el comprobante que devolvió el destinatario.</p>
+<label for="ref">Referencia original M1-01.qsr</label><input id="ref" type="file" accept=".qsr">
+<label for="signed">Comprobante de destino .qsc</label><input id="signed" type="file" accept=".qsc">
+<label for="pin">Huella SHA-256 de firma del destino</label><input id="pin" autocomplete="off" spellcheck="false" maxlength="128" placeholder="64 caracteres hexadecimales">
+<label><input id="confirm" type="checkbox"> Confirmé la huella en la pantalla de destino o por otro canal autenticado independiente.</label>
+<button id="verify">Comprobar firma y lote</button>
+<output id="receipt" role="status">Pendiente de comprobante.</output>
+<p>La firma acredita una declaración de esa clave sobre este lote. No identifica el equipo ni acredita por sí sola la recuperación física.</p>
+</article>
+<article><small>02 · EPIGENOME</small><h2>Resultado de la Mac</h2>
+<p>Usa el JSON de la ejecución ARM64 de verificar.py del kit original Nodo-Mac-F9.zip. Este corte de 127 salidas sigue fijo al ampliar la biblioteca.</p>
+<label for="json">Resultado retorno-m1-01.json</label><input id="json" type="file" accept=".json">
+<button id="compare">Comparar con la X1</button>
+<output id="epi" role="status">Pendiente del resultado.</output>
+<p>Se compara la huella declarada de las clasificaciones. El JSON carece de firma y el comprobante de QuantumShield no cubre este archivo. La coincidencia no demuestra su procedencia ni validez clínica.</p>
+</article>
+</section>
+<footer>Las repeticiones se señalan solo durante esta sesión. Limpiar los campos conserva esos avisos hasta cerrar o recargar. La aplicación no guarda los archivos ni los transmite.<br>
+<button id="clear">Limpiar campos</button></footer>
+</main><script>__BUNDLE__</script></body></html>

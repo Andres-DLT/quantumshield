@@ -1,0 +1,18 @@
+{
+  "name": "quantumshield-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "test": "node --test motor.test.js"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

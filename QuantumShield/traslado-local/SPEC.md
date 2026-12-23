@@ -1,0 +1,4 @@
+# QS-TR-1 · Traslado de prueba
+Mantener la bóveda local y los formatos QSK1, QSF1 y QS-INV-1. Crear y restaurar cuatro archivos sintéticos fijos en Web Crypto y Node. Cada envío genera un nuevo par de encapsulación y uno de firma. La referencia pública se entrega por separado y el verificador debe recibirla por un canal de confianza. No incluir claves privadas de firma, frases ni archivos originales. No introducir rutas, nombres ni ficheros personales. Validar longitudes, firma y copia seleccionada antes de usar la frase. Verificar todo el lote sin entregar datos parciales.
+
+Ensayar creación en Edge, recuperación en Node y en otro contexto limpio de navegador y el sentido inverso. Rechazar paquetes parciales, alteraciones, cruce de referencias y errores de frase. Confirmar compatibilidad de firma con la fase 4. Sin vincular equipos, guardar cuentas o alterar permisos. El ensayo no demuestra recuperación física entre dos dispositivos.

@@ -1,0 +1,23 @@
+# QuantumShield · Fase 15
+
+[Abrir bóveda](https://andres-dlt.github.io/quantumshield/) · [Firmas](https://andres-dlt.github.io/quantumshield/firmas.html) · [Cliente de ensayo](https://andres-dlt.github.io/quantumshield/mac.html)
+
+Software experimental para pruebas de interoperabilidad. Usar solo archivos ficticios y conservar los originales. No ha sido auditado para proteger información médica o de producción. El procesamiento de archivos se realiza en el navegador. Para el ensayo de recuperación, verificar el paquete y ejecutar la copia local sin conexión.
+
+## Desarrollo acumulado
+
+- Fases 1–5. Motor ML-KEM-768 y AES-256-GCM, inventario, custodia y recuperación. [Primera versión](historico.html).
+- Fases 6–9. Bóveda, traslado, referencia independiente y comprobantes firmados.
+- Fases 10–14. Clientes de retorno, validación de informes y relectura de cuatro archivos en disco.
+- Fase 15. Registro local de comprobantes con rechazo de identificadores repetidos.
+
+## Pruebas de código
+
+En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `node enlace14/pruebas.mjs` y `node enlace15/test.mjs`. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. Los archivos HTML en la raíz funcionan directamente por HTTPS.
+
+## Mac M1
+
+[Kit de ensayo F14](Nodo-Mac-F14.zip) · [Instrucciones](Edicion/INICIO14.md). El registro F15 conserva el formato .qs14. Antes de extraer, contrastar la suma de `shasum -a 256 Nodo-Mac-F14.zip` con la enviada por el operador de la X1 por otra vía. Ejecutar `python3 -I -B comprobar.py` en el directorio extraído. El ensayo histórico compara 127 decisiones y cuatro cortes hasta 5.000 títulos. El catálogo público de EpiGenome es posterior.
+
+El lote cifrado M1-01.qst y su referencia M1-01.qsr se entregan al dispositivo autorizado por separado. No publicar frases, claves, archivos ni comprobantes privados. En la estación de origen, tras contrastar la huella de firma por otra vía, ejecutar `node QuantumShield/enlace15/registrar.mjs archivo.qs14 HUELLA --huella-confirmada` con la referencia original en Experimentos/M1-01. La firma vincula los resultados y la clave. No acredita identidad física del equipo.
+

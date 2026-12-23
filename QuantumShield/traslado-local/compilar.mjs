@@ -1,0 +1,16 @@
+import {fileURLToPath} from 'node:url';
+import {build} from 'esbuild';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const local=s=>new URL(s,import.meta.url);
+const read=s=>readFileSync(local(s),'utf8');
+const bundle=(await build({entryPoints:[fileURLToPath(local('panel.js'))],bundle:true,platform:'browser',format:'iife',target:'es2022',minify:true,write:false})).outputFiles[0].text;
+let page=read('../../Compilacion-X1/QuantumShield.html');
+if(page.includes('id="traslado"'))page=read('../../Respaldos/QuantumShield-previo-F6.html');
+if(createHash('sha256').update(page).digest('hex')!=='3f08198cc525411bb086ed66101368a93751b07cdc46380d83f31720150d385b')throw Error('Revisar el original');
+if(!page.includes('</main>')||!page.includes('</body>'))throw Error('Plantilla incompatible');
+const panel=read('panel.html');
+page=page.replace('</main>',()=>panel+'</main>').replace('</body>',()=>'<script>'+bundle.replaceAll(/<\/script/gi,'<\\/script')+'</script></body>');
+const out=local('QuantumShield.html');
+if(!existsSync(out))writeFileSync(out,page,{flag:'wx'});
+if(read('QuantumShield.html')!==page)throw Error('Conservar compilación diferente');

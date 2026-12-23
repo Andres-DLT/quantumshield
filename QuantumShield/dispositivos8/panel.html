@@ -1,0 +1,19 @@
+<section id="traslado" class="panel" style="margin:24px 0">
+<div class="overline">QuantumShield · Ensayo privado</div>
+<h2>Traslado entre equipos</h2>
+<p>Ensayo con cuatro archivos ficticios fijos. La firma ML-DSA-65 cubre el lote cifrado. Conserva la referencia de confianza y la frase por vías separadas. No uses datos ni claves reales.</p>
+<label>Operación <select id="tr-modo" style="padding:10px;max-width:100%"><option value="origen">Preparar en origen</option><option value="destino">Recuperar en destino</option></select></label>
+<fieldset id="tr-datos" style="border:0;padding:0;min-width:0;margin:0">
+<label>Frase exclusiva de prueba · 16 caracteres o más<input type="password" id="tr-clave" autocomplete="new-password" maxlength="256"></label>
+<div id="tr-muestra"><label>Repetir frase<input type="password" id="tr-repite" autocomplete="new-password" maxlength="256"></label>
+<button id="tr-crear" class="btn primary">Preparar y comprobar</button></div>
+<div id="tr-destino" hidden><label>Paquete cifrado (.qst)<input type="file" id="tr-paquete" accept=".qst"></label>
+<label>Referencia verificada por separado (.qsr)<input type="file" id="tr-control" accept=".qsr"></label>
+<label>Huella SHA-256 del origen · 64 caracteres hexadecimales<input id="tr-esperada" autocomplete="off" spellcheck="false" maxlength="128"></label>
+<p>Confirma la huella por una vía independiente y autenticada, por ejemplo en persona. Nunca uses una huella recibida junto con los archivos.</p>
+<button id="tr-abrir" class="btn primary">Verificar y recuperar</button></div>
+</fieldset>
+<p id="tr-estado" role="status" hidden style="font-weight:700"></p>
+<div id="tr-descargas" hidden><p>Huella SHA-256 de la referencia .qsr · Muéstrala en persona al destinatario o confírmala por un canal autenticado independiente.</p><code id="tr-huella" style="display:block;overflow-wrap:anywhere;white-space:normal;margin-bottom:1rem"></code><button id="tr-p" class="btn">Paquete .qst</button> <button id="tr-c" class="btn">Referencia .qsr</button></div>
+<p>La recuperación compara cada byte en memoria. Si también se sustituye la huella, esta comprobación pierde su valor. Al limpiar se conservan tus descargas.</p>
+<button id="tr-recibo" hidden style="display:none">Descargar comprobante de ensayo</button><button class="btn" id="tr-cerrar" class="btn">Limpiar traslado</button></section>

@@ -1,0 +1,35 @@
+#workspace{display:grid;grid-template-columns:1.5fr 1fr;align-items:start;gap:24px;margin:28px 0 21px}
+section.panel{padding:30px}
+.tabs{width:100%}.tabs button{flex:1;padding:11px}
+#hint,#keyHint{margin:20px 0 0;font-size:14px}
+label{display:block;font-weight:800;font-size:14px;margin-top:18px}
+label input{display:block;width:100%;border:1px solid #c8d2df;border-radius:10px;padding:13px 15px;font-size:15px;font-weight:500;margin-top:6px;line-height:1.4}
+input::placeholder{color:#697789}
+input::file-selector-button{cursor:pointer;color:var(--a);padding:6px 10px;border-radius:6px;border:0;font:inherit;font-weight:750;margin-right:9px;background:var(--tint)}
+.btn.primary{margin-top:23px;width:100%}
+#demo-box{background:linear-gradient(122deg,#192861,#364cc2);padding:28px;color:white}
+#demo-box .overline,#demo-box p{color:#e4e8ff}
+#demo-box p{font-size:14px;margin:12px 0 18px}
+#demo-box .btn{color:#213894;border:0;padding:12px 16px}
+#result{font-size:14px;margin-top:19px;border-top:1px solid #ffffff4a;padding-top:14px}
+#result strong{display:block;color:#bcffe1}
+.tech{padding:16px 25px}
+.tech div{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:13px;color:var(--soft)}
+.tech div+div{border-top:1px solid var(--line)}
+.tech b{margin-left:auto;color:var(--text);font:var(--mon);font-size:13px}
+.tech svg{color:var(--a)}
+#feedback{background:#e7f7ef;font-size:14px;color:#116346;font-weight:650;padding:10px 13px;border-radius:8px;margin-top:18px}
+#feedback.error{background:#ffedeb;color:#9b2d23}
+#copy{font-size:13px}
+#opened .tabs{margin:20px 0}
+.drop{position:relative;padding:25px 13px;background:#f7f8fd;border:1px dashed #9ea9e7;border-radius:10px;text-align:center}
+.drop:focus-within,.drop.hover,.drop:hover{background:var(--tint);outline:2px solid var(--a)}
+.drop svg{width:30px;height:30px;color:var(--a)}
+.drop strong{display:block;margin:4px 0;overflow-wrap:anywhere}
+.drop p{font-size:13px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sample{font-size:13px}
+#go{margin-top:16px}
+@media(max-width:910px){#workspace{grid-template-columns:1.25fr 1fr;gap:16px}section.panel,#demo-box{padding:22px}.tech{padding:12px 18px}.tabs button{padding:10px 6px}}
+@media(max-width:770px){#workspace{grid-template-columns:1fr}section.panel{padding:20px}.note{font-size:13px}}
+@media(max-width:450px){.tabs button svg{display:none}.tech div{gap:6px;font-size:12px}.tech b{font-size:12px}.tech svg{width:16px}#opened h2{font-size:20px}#exit{padding:8px 11px}#copy{font-size:12px}}

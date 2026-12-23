@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>QuantumShield · Retorno 13</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eff4f1;color:#183a3b;font:16px/1.5 system-ui}main{max-width:760px;margin:4vw auto;padding:clamp(17px,4vw,38px);border-radius:22px;background:white}h1{font-size:30px;line-height:1.2}b{color:#006554}label{display:block;margin-top:15px;font-size:14px;font-weight:620}p{font-size:15px}button,input,select{max-width:100%;font:inherit;padding:11px;border:1px solid #c9d8d0;border-radius:9px;color:inherit}input:not([type=checkbox]),select{display:block;width:100%;margin:4px 0}button{background:#125850;color:white;cursor:pointer;margin:14px 0 0}button:disabled{opacity:.5}#clear{background:#eff4f1;color:#125850}#state,code{display:block;overflow-wrap:anywhere;background:#e1f4ea;margin:16px 0;padding:12px}#state:empty{display:none}small{color:#476360}</style></head><body><main>
+<b>QUANTUMSHIELD　/　M1-01</b><h1>Retorno científico firmado</h1><p>Ensayo privado de cuatro muestras ficticias y cinco informes de EpiGenome. Todo se procesa en este navegador.</p>
+<label>Operación<select id="mode"><option value="x1">X1 · Verificar retorno</option><option value="mac">Mac · Recuperar y firmar</option></select></label>
+<label>Referencia original del lote M1-01 (.qsr)<input type="file" id="ref" accept=".qsr"></label>
+<section id="x1"><label>Retorno firmado (.qs13)<input type="file" id="receipt" accept=".qs13"></label>
+<label>Huella de firma confirmada en destino<input id="pin" autocomplete="off" maxlength="128"></label>
+<label><input id="confirmed" type="checkbox"> Confirmé la huella por una vía independiente del retorno.</label></section>
+<section id="mac" hidden><p>El verificador reconoce únicamente la referencia M1-01 de la X1. Confirma la procedencia del kit antes de introducir la frase de ensayo.</p>
+<label>Paquete cifrado<input type="file" id="packet" accept=".qst"></label>
+<label>retorno-m1-01.json<input type="file" id="small" accept=".json"></label>
+<label>titulos-f10.json<input type="file" id="medium" accept=".json"></label>
+<label>titulos-f11.json<input type="file" id="large" accept=".json"></label>
+<label>titulos-f12.json<input type="file" id="latest" accept=".json"></label>
+<label>titulos-f13.json<input type="file" id="f13" accept=".json"></label>
+<label>Frase exclusiva del ensayo<input type="password" autocomplete="new-password" maxlength="256" id="pass"></label></section>
+<button id="go">Verificar</button> <button id="clear">Limpiar</button><p role="status" id="state"></p>
+<section hidden id="files"><b>Huella de la clave de firma efímera</b><code id="pinOut"></code><button id="send">Descargar retorno .qs13</button> <button id="old">Acuse anterior .qsc</button></section>
+<small>El retorno contiene resultados técnicos legibles y firmas ML-DSA-65. Mantenlo privado. La firma vincula los datos a una clave, sin acreditar la identidad física del equipo ni la hora. El mismo archivo puede volver a verificarse. Limpiar no borra las descargas.</small></main><script>__BUNDLE__</script></body></html>

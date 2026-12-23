@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.env*
+*.qst
+*.qsr
+*.qsk
+*.qsf
+*.qs1?
+*.sqlite*
+perfiles.json
+SOLO-X1.txt
+*.pem
+*.key

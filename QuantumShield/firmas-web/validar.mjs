@@ -1,0 +1,12 @@
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+import {createPublicKey,verify} from 'node:crypto';
+import {slh_dsa_sha2_128f as slh} from '@noble/post-quantum/slh-dsa.js';
+const x=JSON.parse(readFileSync(process.argv[2],'utf8')),dec=v=>Buffer.from(v,'base64');
+assert.equal(x.format,'QS-demo-1');
+const [a,b]=x.items,m=dec(x.message);
+assert.deepEqual(x.items.map(r=>r.name),['ML-DSA-65','SLH-DSA-SHA2-128f']);
+const key=createPublicKey({key:dec(a.publicKey),format:'raw-public',asymmetricKeyType:'ml-dsa-65'});
+assert(verify(null,m,key,dec(a.signature)));
+assert(slh.verify(dec(b.signature),m,dec(b.publicKey)));
+console.log('Edge a Node: ML-DSA nativo y SLH-DSA noble correctos');

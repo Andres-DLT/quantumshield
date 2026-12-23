@@ -1,0 +1,4 @@
+# QS-INV-1 · Contrato de ensayo
+Solo las cuatro muestras sintéticas de la fase 2. Vincular cada QSF1 y la copia QSK1 a su posición, nombre, longitud, SHA-256, generación y sesión mediante una firma ML-DSA-65. El verificador recibe clave pública y generación esperadas por fuera del directorio. Rechazar sustitución, reordenación, omisión, adición, copia diferente, generación o sesión erróneas, firma dañada y firmante ajeno antes de abrir.
+
+Interrumpir un escritor hijo después de dos archivos y luego con los seis componentes completos antes del cambio de nombre. El último lote confirmado debe seguir verificable. Reintentar desde el original, reabrir la nueva generación desde disco y rechazar la anterior cuando se espera la segunda. No tocar rutas externas. Limpiar únicamente directorios de ensayo conocidos. No simular garantía de durabilidad frente a apagado, reinicio del coordinador o pérdida del disco.

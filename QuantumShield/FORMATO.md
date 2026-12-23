@@ -1,0 +1,50 @@
+# Qué protege QuantumShield
+
+Este prototipo sirve para ensayar la recuperación de un archivo de prueba local. Guarda una copia del par de claves bajo una frase de paso. Cada archivo se cifra con una clave simétrica nueva. El motor trabaja en memoria, sin solicitudes de red, almacenamiento persistente ni acceso directo al sistema de archivos.
+
+**Usa únicamente material de prueba.** Es un formato experimental de esta aplicación, sin auditoría independiente ni certificación. La incorporación de ML-KEM por sí sola no certifica el conjunto como resistente a ataques cuánticos. La protección de una copia de las claves depende también de la frase de paso y del dispositivo.
+
+## Consejos para la demostración
+
+1. Usa un navegador actualizado, un equipo de confianza y una frase larga, única y aleatoria. La longitud mínima de 12 caracteres no garantiza la calidad de la frase.
+2. Conserva por separado la copia de claves protegida y la frase. Cierra la sesión de prueba, vuelve a abrir la copia y recupera el archivo. Compara los bytes con el original.
+3. Conserva siempre el original de prueba. Si pierdes la frase o el archivo de claves y cierras la sesión, la aplicación carece de un mecanismo de recuperación. Crear otro par no permite abrir los archivos anteriores.
+
+El programa no firma los archivos ni verifica la identidad del remitente. Quien posea la clave pública puede crear un archivo válido. El formato revela la versión y la longitud exacta del contenido. Una copia comprometida del par permite descifrar todos los archivos creados para ese par. Volver a guardar el mismo par con otra frase no invalida copias anteriores. JavaScript permite sobrescribir algunos búferes, pero no garantiza el borrado de todas las copias en memoria. El motor no protege frente a software local malicioso, una página modificada o la exposición del material ya descifrado.
+
+## Formatos de la versión 1
+
+Cada archivo consta de una cabecera binaria seguida de contenido cifrado con AES-256-GCM y su etiqueta de autenticación de 128 bits. La cabecera completa se autentica como datos asociados. En ambos formatos el vector de inicialización (IV) tiene 12 bytes aleatorios. La versión fija los algoritmos y los tamaños. El nombre y la extensión del archivo original quedan fuera del formato.
+
+### QSK1 · Copia de claves protegida
+
+| Desplazamiento en bytes | Longitud | Contenido |
+|---:|---:|---|
+| 0 | 4 | Texto ASCII `QSK1` |
+| 4 | 16 | Sal aleatoria de PBKDF2 |
+| 20 | 12 | IV |
+| 32 | 2400 | Clave expandida ML-KEM-768 cifrada, que incluye la clave pública |
+| 2432 | 16 | Etiqueta GCM |
+
+La copia mide 2448 bytes. PBKDF2 con HMAC-SHA-256, 600 000 iteraciones y la sal indicada deriva la clave AES de 32 bytes. La frase se codifica en UTF-8 sin normalización, incluidos los espacios extremos. Solo para comprobar la longitud mínima se omiten esos espacios y se cuentan puntos de código Unicode. El navegador requiere la misma frase exacta para restaurar la copia.
+
+### QSF1 · Archivo cifrado
+
+| Desplazamiento en bytes | Longitud | Contenido |
+|---:|---:|---|
+| 0 | 4 | Texto ASCII `QSF1` |
+| 4 | 1088 | Encapsulado ML-KEM-768 |
+| 1092 | 12 | IV |
+| 1104 | N | Contenido cifrado |
+| 1104 + N | 16 | Etiqueta GCM |
+
+Se admiten entre 0 y 10 485 760 bytes de entrada, con una sobrecarga de 1120 bytes. Se genera un encapsulado nuevo por archivo y se deriva la clave AES de 32 bytes mediante HKDF-SHA-256 a partir del secreto compartido. La sal es el IV, y el campo de contexto es el texto UTF-8 exacto `QuantumShield QSF1 AES-256-GCM`. La recuperación solo devuelve datos tras validar la etiqueta.
+
+## Pruebas y referencias
+
+Con Node.js 24 actualizado, ejecutar `npm ci` y luego `npm test` en esta carpeta. Las pruebas verifican recuperación, límites de tamaño, rechazos de datos dañados o credenciales incorrectas y compatibilidad de los dos formatos con las API criptográficas nativas de Node. La compatibilidad funcional no constituye una evaluación de seguridad.
+
+- [ML-KEM en FIPS 203, NIST](https://doi.org/10.6028/NIST.FIPS.203) y [biblioteca noble-post-quantum](https://www.npmjs.com/package/@noble/post-quantum).
+- [GCM en SP 800-38D, NIST](https://doi.org/10.6028/NIST.SP.800-38D).
+- [HKDF en RFC 5869](https://www.rfc-editor.org/rfc/rfc5869) y [PBKDF2 en RFC 8018](https://www.rfc-editor.org/rfc/rfc8018).
+- [Web Crypto API](https://www.w3.org/TR/WebCryptoAPI/) y [API de criptografía de Node](https://nodejs.org/api/crypto.html).

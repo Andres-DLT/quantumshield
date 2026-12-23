@@ -1,0 +1,10 @@
+import {record} from './registrar.mjs';
+import {mkdtempSync,unlinkSync,rmdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+const dir=mkdtempSync(join(tmpdir(),'registro15-')),id='0'.repeat(64);
+record(dir,id,new Uint8Array(1),'simulación');
+assert.throws(()=>record(dir,id,new Uint8Array(2),'simulación'),{code:'EEXIST'});
+assert.throws(()=>record(dir,'otro',new Uint8Array(1),'simulación'));
+unlinkSync(join(dir,id+'.json'));rmdirSync(dir);console.log('Repetición e identificador inválido rechazados');

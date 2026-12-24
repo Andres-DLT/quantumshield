@@ -21,3 +21,8 @@ En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `node e
 
 El lote cifrado M1-01.qst y su referencia M1-01.qsr se entregan al dispositivo autorizado por separado. No publicar frases, claves, archivos ni comprobantes privados. En la estación de origen, tras contrastar la huella de firma por otra vía, ejecutar `node QuantumShield/enlace15/registrar.mjs archivo.qs14 HUELLA --huella-confirmada` con la referencia original en Experimentos/M1-01. La firma vincula los resultados y la clave. No acredita identidad física del equipo.
 
+## Licencia y autoría
+
+Creado por **Andres De La Torre F.** ([Andres-DLT](https://github.com/Andres-DLT)). Código publicado bajo [licencia MIT](LICENSE). Toda copia o trabajo derivado debe conservar el aviso de copyright con el nombre del autor.
+
+Los componentes de terceros incluidos en los HTML conservan sus licencias: noble (MIT) y Lucide (ISC).

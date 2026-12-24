@@ -12,9 +12,9 @@ Este prototipo sirve para ensayar la recuperación de un archivo de prueba local
 
 El programa no firma los archivos ni verifica la identidad del remitente. Quien posea la clave pública puede crear un archivo válido. El formato revela la versión y la longitud exacta del contenido. Una copia comprometida del par permite descifrar todos los archivos creados para ese par. Volver a guardar el mismo par con otra frase no invalida copias anteriores. JavaScript permite sobrescribir algunos búferes, pero no garantiza el borrado de todas las copias en memoria. El motor no protege frente a software local malicioso, una página modificada o la exposición del material ya descifrado.
 
-## Formatos de la versión 1
+## Formatos
 
-Cada archivo consta de una cabecera binaria seguida de contenido cifrado con AES-256-GCM y su etiqueta de autenticación de 128 bits. La cabecera completa se autentica como datos asociados. En ambos formatos el vector de inicialización (IV) tiene 12 bytes aleatorios. La versión fija los algoritmos y los tamaños. El nombre y la extensión del archivo original quedan fuera del formato.
+Cada archivo consta de una cabecera binaria seguida de contenido cifrado con AES-256-GCM y su etiqueta de autenticación de 128 bits. La cabecera completa se autentica como datos asociados. En todos los formatos el vector de inicialización (IV) tiene 12 bytes aleatorios. La versión fija los algoritmos y los tamaños. QSF2 guarda cifrado el nombre del archivo original. QSF1 no lo incluye.
 
 ### QSK1 · Copia de claves protegida
 
@@ -42,6 +42,23 @@ La bóveda web añade dos reglas en `respaldo.js` sin cambiar el formato. Crea l
 
 Se admiten entre 0 y 10 485 760 bytes de entrada, con una sobrecarga de 1120 bytes. Se genera un encapsulado nuevo por archivo y se deriva la clave AES de 32 bytes mediante HKDF-SHA-256 a partir del secreto compartido. La sal es el IV, y el campo de contexto es el texto UTF-8 exacto `QuantumShield QSF1 AES-256-GCM`. La recuperación solo devuelve datos tras validar la etiqueta.
 
+La bóveda web ya no crea archivos QSF1, pero los abre. Las fases anteriores siguen usando este formato.
+
+### QSF2 · Archivo cifrado con su nombre
+
+| Desplazamiento en bytes | Longitud | Contenido |
+|---:|---:|---|
+| 0 | 4 | Texto ASCII `QSF2` |
+| 4 | 1088 | Encapsulado ML-KEM-768 |
+| 1092 | 12 | IV |
+| 1104 | 256 | Campo de nombre cifrado |
+| 1360 | N | Contenido cifrado |
+| 1360 + N | 16 | Etiqueta GCM |
+
+El campo de nombre contiene, antes de cifrar, un byte con la longitud y hasta 255 bytes de nombre en UTF-8, rellenos con ceros. Se cifra junto al contenido como un solo mensaje. Su tamaño fijo evita revelar la longitud del nombre. La sobrecarga es de 1376 bytes y el límite de entrada no cambia. La derivación es la de QSF1 con el contexto `QuantumShield QSF2 AES-256-GCM`. Una versión anterior de la bóveda rechaza estos archivos.
+
+`nombre.js` limpia el nombre al cifrar y otra vez al recuperar, porque cualquiera con la clave pública puede crear un archivo. Quita rutas, caracteres de control, marcas invisibles o de dirección y puntos o espacios en los extremos. Sustituye los caracteres que Windows no admite, antepone un guion bajo a sus nombres reservados y aplica la forma NFC. Los nombres largos se recortan y conservan una extensión corta. Un campo con UTF-8 inválido o relleno distinto de cero se rechaza. La extensión no se filtra: un remitente puede elegir la de un programa.
+
 ## Comprobación del respaldo
 
 Tras crear las claves, la bóveda descarga `claves.qsk` y mantiene desactivado el cifrado. Para activarlo hay que seleccionar el archivo guardado y escribir la frase. La comprobación acepta el respaldo si cumple estas condiciones:
@@ -60,7 +77,7 @@ La página se publica en una dirección propia, https://quantumshield-mu.vercel.
 
 ## Pruebas y referencias
 
-Con Node.js 24 actualizado, ejecutar `npm ci` y luego `npm test` en esta carpeta. Las pruebas verifican recuperación, límites de tamaño, rechazos de datos dañados o credenciales incorrectas y compatibilidad de los dos formatos con las API criptográficas nativas de Node, además de la comprobación del respaldo. `npm run navegador` recorre la página publicada en Chrome. La variable `NAVEGADOR` admite también `firefox` y `webkit`. La compatibilidad funcional no constituye una evaluación de seguridad.
+Con Node.js 24 actualizado, ejecutar `npm ci` y luego `npm test` en esta carpeta. Las pruebas verifican recuperación, límites de tamaño, rechazos de datos dañados o credenciales incorrectas y compatibilidad de los tres formatos con las API criptográficas nativas de Node, además de la comprobación del respaldo. `npm run navegador` recorre la página publicada en Chrome. La variable `NAVEGADOR` admite también `msedge`, `firefox` y `webkit`. La compatibilidad funcional no constituye una evaluación de seguridad.
 
 - [ML-KEM en FIPS 203, NIST](https://doi.org/10.6028/NIST.FIPS.203) y [biblioteca noble-post-quantum](https://www.npmjs.com/package/@noble/post-quantum).
 - [GCM en SP 800-38D, NIST](https://doi.org/10.6028/NIST.SP.800-38D).

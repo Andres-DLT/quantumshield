@@ -116,3 +116,8 @@ export async function descifrar(secretKey, bytes) {
   return recuperar(clave, cabecera, bytes.subarray(cabeceraArchivo))
     .catch(() => { throw new Error('Clave incorrecta o archivo cifrado dañado.'); });
 }
+
+// Piezas para archivo.js. mac.html incluye este motor. Cambiar su código cambia también esa página.
+export {
+  comprobarFormato, proteger, recuperar, derivar, ivBytes, cabeceraArchivo, extraArchivo, maximo
+};

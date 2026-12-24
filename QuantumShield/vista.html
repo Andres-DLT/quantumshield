@@ -9,9 +9,11 @@
 <button id="restore" aria-pressed="false">[icon folder-open] Abrir bóveda</button></div>
 <p id="hint">Crea una frase para proteger el archivo de claves que vas a descargar. Necesitarás ambos para volver a abrir la bóveda.</p>
 <form id="keys" autocomplete="off">
-<label hidden id="keyField">Archivo de claves (.qsk)<input type="file" id="keyFile" accept=".qsk"></label>
+<label hidden id="keyField">Archivo de claves (.qsk)<input type="file" id="keyFile"></label>
 <label>Frase de paso<input type="password" id="pass" autocomplete="new-password" placeholder="Mínimo 12 caracteres" required></label>
 <label id="repeat">Repite la frase de paso<input type="password" id="pass2" autocomplete="new-password" required placeholder="Escribe la misma frase"></label>
+<button class="inline" id="suggest" type="button">[icon dices] Sugerir una frase</button>
+<p id="phraseBox" role="status" hidden>Anota esta frase fuera de este equipo. No se volverá a mostrar.<strong id="phrase"></strong></p>
 <button class="btn primary" id="enter" type="submit">[icon key-round] <span>Crear y descargar claves</span></button>
 </form>
 </div>
@@ -19,6 +21,12 @@
 <div class="between"><h2 tabindex="-1">Bóveda abierta</h2><button class="btn" id="exit">[icon lock] Cerrar</button></div>
 <p id="keyHint"></p>
 <button class="inline" id="copy">[icon download] Descargar otra copia de claves</button>
+<form id="proof" autocomplete="off">
+<label>Archivo claves.qsk guardado<input type="file" id="proofFile" required></label>
+<label>Frase de paso<input type="password" id="proofPass" autocomplete="off" required placeholder="Escribe la frase que has anotado"></label>
+<button class="btn primary" type="submit">[icon shield-check] <span>Comprobar respaldo</span></button>
+</form>
+<div id="work" hidden>
 <div class="tabs" role="group" aria-label="Operación">
 <button id="seal" aria-pressed="true">[icon file-lock-2] Cifrar</button>
 <button id="unseal" aria-pressed="false">[icon lock-open] Descifrar</button></div>
@@ -30,6 +38,7 @@
 </div>
 <button id="sample" class="inline">[icon file-text] Usar documento de ejemplo</button>
 <button id="go" class="btn primary" disabled>[icon download] <span>Cifrar y descargar</span></button>
+</div>
 </div>
 <p id="feedback" role="status" hidden></p>
 </section>
@@ -51,8 +60,9 @@
 <div class="note">[icon triangle-alert] Prototipo sin auditoría de seguridad. Usa solo archivos ficticios y una frase de prueba exclusiva. Evita documentos médicos, personales o confidenciales.</div>
 <dialog id="help" aria-labelledby="g-title">
 <div class="between"><h2 id="g-title">Guía de uso</h2><button class="close" aria-label="Cerrar guía">[icon x]</button></div>
-<p><strong>1. Crea una bóveda.</strong> Escribe una frase larga y única. Comprueba que se ha descargado el archivo de claves .qsk. Si pierdes el archivo o la frase, no podrás recuperar el contenido tras cerrar la bóveda.</p>
-<p><strong>2. Cifra un ejemplo.</strong> Selecciona «Usar documento de ejemplo» o elige un archivo ficticio de hasta 10 MiB. Descarga la copia cifrada .qsf y conserva el original. El contenido se cifra sin incluir el nombre ni la extensión del archivo.</p>
-<p><strong>3. Comprueba la recuperación.</strong> Cierra la bóveda y ábrela con el .qsk y la misma frase. Descifra el .qsf. Se descarga como recuperado.bin. Para el ejemplo, cambia la extensión a .txt. Si usaste otro archivo, restaura su extensión original.</p>
+<p><strong>1. Crea una bóveda.</strong> Escribe una frase larga y única o pide una sugerencia, y anótala. Se descargará el archivo de claves .qsk. Si pierdes el archivo o la frase, no podrás recuperar el contenido tras cerrar la bóveda.</p>
+<p><strong>2. Comprueba el respaldo.</strong> Selecciona el .qsk que has guardado y escribe la frase. La bóveda permite cifrar cuando ese archivo y esa frase recuperan una prueba. Guarda otra copia del .qsk fuera de este equipo.</p>
+<p><strong>3. Cifra un ejemplo.</strong> Selecciona «Usar documento de ejemplo» o elige un archivo ficticio de hasta 10 MiB. Descarga la copia cifrada .qsf y conserva el original. El contenido se cifra sin incluir el nombre ni la extensión del archivo.</p>
+<p><strong>4. Recupera el archivo.</strong> Cierra la bóveda y ábrela con el .qsk y la misma frase. Descifra el .qsf. Se descarga como recuperado.bin. Para el ejemplo, cambia la extensión a .txt. Si usaste otro archivo, restaura su extensión original.</p>
 <p><strong>Alcance.</strong> ML-KEM-768 establece un secreto nuevo por archivo. HKDF deriva la clave para AES-256-GCM. PBKDF2 con SHA-256 y 600 000 iteraciones protege la copia de claves junto con AES-256-GCM. La aplicación no firma archivos, no verifica al remitente y no oculta el tamaño.</p>
 </dialog>

@@ -5,3 +5,20 @@ Para Codex y Claude Code. Revisar este archivo y README.md al retomar desde main
 En QuantumShield con Node 24.22 ejecutar npm ci --ignore-scripts y node fase16.mjs. Pasaron recuperación sintética, firmas, 21 controles de rechazo, duplicado e identificador inválido. Pendiente repetir en Mac física y verificar la huella por vía independiente. No usar material real en pruebas.
 
 GitHub conserva el punto de partida. La X1 compara la revisión con main antes de ejecutar pruebas locales. Una nueva revisión requiere revisión local. El relevo por cuota se limita al redactor local de informes y no transfiere sesiones de escritorio.
+
+## Respaldo comprobado · 24 dic 2026
+
+La bóveda permite cifrar solo después de abrir el `claves.qsk` guardado con su frase. `respaldo.js` reúne esa comprobación, el rechazo de frases previsibles, la frase sugerida y la apertura con tildes en NFC o NFD. `motor.js` y los formatos QSK1 y QSF1 no cambian. Cuatro bóvedas creadas con la página anterior se abrieron y recuperaron sus archivos con la nueva.
+
+`node construir.mjs` compila `index.html`. Antes de cambiar la bóveda reprodujo byte a byte la página publicada, con huella SHA-256 411ef592fba4a4f858ae8ddfbf08305a0bc093bdaed3776722ac8e635079c330.
+
+Pruebas. En QuantumShield con Node 24: `npm ci --ignore-scripts`, `npm test` (11), `npm run comprobar`, `npm run navegador` (3) y `node fase16.mjs`. El flujo de GitHub las ejecuta con Chrome, Firefox y WebKit.
+
+Pendiente.
+
+- Dominio propio antes de admitir archivos reales. Hoy la página comparte origen con las demás de andres-dlt.github.io, que podrían leer sus campos.
+- Probar descarga y selección de `claves.qsk` en un iPhone y en la Mac física. WebKit en Linux no sustituye a Safari.
+- Conservar el nombre original dentro del archivo cifrado. Requiere un formato nuevo.
+- No actualizar `@noble/post-quantum` sin contrastar antes los vectores oficiales de ML-KEM y ML-DSA.
+- `firmas.html` aún admite cualquier script incluido en la página. Conviene limitarla por huella, como `mac.html` y la bóveda.
+- Cinco suites históricas necesitan archivos que no están en el repositorio: `custodia-local`, `inventario-local`, `boveda-local`, `retorno10` y `firmas-web/interop-slh.mjs`.

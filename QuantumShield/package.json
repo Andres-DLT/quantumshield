@@ -9,15 +9,18 @@
     "node": ">=24.7"
   },
   "scripts": {
-    "test": "node --test motor.test.js",
+    "test": "node --test motor.test.js respaldo.test.js",
     "construir": "node construir.mjs",
-    "comprobar": "node construir.mjs --comprobar"
+    "comprobar": "node construir.mjs --comprobar",
+    "navegador": "node --test pagina/navegador.test.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.0"
   },
   "devDependencies": {
+    "@scure/bip39": "2.5.0",
     "esbuild": "0.28.2",
-    "lucide-static": "1.94.0"
+    "lucide-static": "1.94.0",
+    "playwright-core": "1.66.1"
   }
 }

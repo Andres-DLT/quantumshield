@@ -10,10 +10,11 @@ Software experimental para pruebas de interoperabilidad. Usar solo archivos fict
 - Fases 6–9. Bóveda, traslado, referencia independiente y comprobantes firmados.
 - Fases 10–14. Clientes de retorno, validación de informes y relectura de cuatro archivos en disco.
 - Fase 15. Registro local de comprobantes con rechazo de identificadores repetidos.
+- Diciembre de 2026. La bóveda exige comprobar la copia de claves antes de cifrar y su página se compila desde este repositorio. [Detalle](QuantumShield/FORMATO.md#comprobación-del-respaldo).
 
 ## Pruebas de código
 
-En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `node enlace14/pruebas.mjs` y `node enlace15/test.mjs`. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. Los archivos HTML en la raíz funcionan directamente por HTTPS.
+En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `npm run comprobar`, `npm run navegador` y `node fase16.mjs`. GitHub repite estas pruebas en cada cambio, con la página en Chrome, Firefox y WebKit. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. Los archivos HTML en la raíz funcionan directamente por HTTPS.
 
 ## Mac M1
 
@@ -25,4 +26,4 @@ El lote cifrado M1-01.qst y su referencia M1-01.qsr se entregan al dispositivo a
 
 Creado por **Andres De La Torre F.** ([Andres-DLT](https://github.com/Andres-DLT)). Código publicado bajo [licencia MIT](LICENSE). Toda copia o trabajo derivado debe conservar el aviso de copyright con el nombre del autor.
 
-Los componentes de terceros incluidos en los HTML conservan sus licencias: noble (MIT), Lucide (ISC) y las tipografías Manrope e IBM Plex Mono (SIL OFL 1.1).
+Los componentes de terceros incluidos en los HTML conservan sus licencias: noble y la lista de palabras de scure-bip39 (MIT), Lucide (ISC) y las tipografías Manrope e IBM Plex Mono (SIL OFL 1.1).

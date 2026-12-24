@@ -1,0 +1,49 @@
+name: Pruebas
+on: [push, pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: QuantumShield
+jobs:
+  codigo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Motor y respaldo
+        run: npm test
+      - name: Página publicada igual al código
+        run: npm run comprobar
+      - name: Páginas de firmas y Mac iguales al código
+        run: |
+          (cd firmas-web && node build.mjs && cmp QuantumShield-Firmas.html ../../firmas.html)
+          node enlace14/compilar.mjs
+          cmp ../Informes/QuantumShield-Mac14.html ../mac.html
+      - name: Retorno firmado y registro
+        run: node fase16.mjs
+      - name: Fases anteriores
+        run: for f in recuperacion-local enlace11 enlace12 enlace13; do node $f/pruebas.mjs; done
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chrome, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - if: matrix.navegador != 'chrome'
+        run: npx playwright-core install --with-deps ${{ matrix.navegador }}
+      - name: Recorrido de la bóveda
+        run: npm run navegador
+        env:
+          NAVEGADOR: ${{ matrix.navegador }}

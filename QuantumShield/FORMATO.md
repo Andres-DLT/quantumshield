@@ -6,8 +6,8 @@ Este prototipo sirve para ensayar la recuperación de un archivo de prueba local
 
 ## Consejos para la demostración
 
-1. Usa un navegador actualizado, un equipo de confianza y una frase larga, única y aleatoria. La longitud mínima de 12 caracteres no garantiza la calidad de la frase.
-2. Conserva por separado la copia de claves protegida y la frase. Cierra la sesión de prueba, vuelve a abrir la copia y recupera el archivo. Compara los bytes con el original.
+1. Usa un navegador actualizado, un equipo de confianza y una frase larga, única y aleatoria. La longitud mínima de 12 caracteres no garantiza la calidad de la frase. La bóveda rechaza las más previsibles al crear las claves y puede sugerir siete palabras al azar, unos 76 bits.
+2. Conserva por separado la copia de claves protegida y la frase. La bóveda exige abrir la copia guardada antes de cifrar. Después cierra la sesión de prueba, vuelve a abrirla, recupera el archivo y compara los bytes con el original.
 3. Conserva siempre el original de prueba. Si pierdes la frase o el archivo de claves y cierras la sesión, la aplicación carece de un mecanismo de recuperación. Crear otro par no permite abrir los archivos anteriores.
 
 El programa no firma los archivos ni verifica la identidad del remitente. Quien posea la clave pública puede crear un archivo válido. El formato revela la versión y la longitud exacta del contenido. Una copia comprometida del par permite descifrar todos los archivos creados para ese par. Volver a guardar el mismo par con otra frase no invalida copias anteriores. JavaScript permite sobrescribir algunos búferes, pero no garantiza el borrado de todas las copias en memoria. El motor no protege frente a software local malicioso, una página modificada o la exposición del material ya descifrado.
@@ -26,7 +26,9 @@ Cada archivo consta de una cabecera binaria seguida de contenido cifrado con AES
 | 32 | 2400 | Clave expandida ML-KEM-768 cifrada, que incluye la clave pública |
 | 2432 | 16 | Etiqueta GCM |
 
-La copia mide 2448 bytes. PBKDF2 con HMAC-SHA-256, 600 000 iteraciones y la sal indicada deriva la clave AES de 32 bytes. La frase se codifica en UTF-8 sin normalización, incluidos los espacios extremos. Solo para comprobar la longitud mínima se omiten esos espacios y se cuentan puntos de código Unicode. El navegador requiere la misma frase exacta para restaurar la copia.
+La copia mide 2448 bytes. PBKDF2 con HMAC-SHA-256, 600 000 iteraciones y la sal indicada deriva la clave AES de 32 bytes. La frase se codifica en UTF-8 sin normalización, incluidos los espacios extremos. Solo para comprobar la longitud mínima se omiten esos espacios y se cuentan puntos de código Unicode. El motor requiere la misma secuencia exacta de bytes para restaurar la copia.
+
+La bóveda web añade dos reglas en `respaldo.js` sin cambiar el formato. Crea las copias con la frase en forma Unicode NFC. Al abrir prueba la frase tal como se escribe y después sus formas NFC y NFD. Así una copia anterior, o creada en otro sistema, se abre aunque las tildes se codifiquen de otra manera.
 
 ### QSF1 · Archivo cifrado
 
@@ -40,9 +42,23 @@ La copia mide 2448 bytes. PBKDF2 con HMAC-SHA-256, 600 000 iteraciones y la sal 
 
 Se admiten entre 0 y 10 485 760 bytes de entrada, con una sobrecarga de 1120 bytes. Se genera un encapsulado nuevo por archivo y se deriva la clave AES de 32 bytes mediante HKDF-SHA-256 a partir del secreto compartido. La sal es el IV, y el campo de contexto es el texto UTF-8 exacto `QuantumShield QSF1 AES-256-GCM`. La recuperación solo devuelve datos tras validar la etiqueta.
 
+## Comprobación del respaldo
+
+Tras crear las claves, la bóveda descarga `claves.qsk` y mantiene desactivado el cifrado. Para activarlo hay que seleccionar el archivo guardado y escribir la frase. La comprobación acepta el respaldo si cumple estas condiciones:
+
+1. El archivo tiene formato QSK1 y se abre con la frase.
+2. Su clave pública coincide con la de la bóveda abierta.
+3. La clave recuperada del archivo descifra 64 bytes aleatorios cifrados para esa bóveda.
+
+Abrir una bóveda desde su archivo cumple el mismo fin. La comprobación demuestra que esa copia servía en ese momento. No detecta su pérdida posterior ni confirma que exista otra copia en un lugar distinto.
+
+## Página publicada
+
+`node construir.mjs` genera `index.html` a partir de `pagina/`, `vista.html`, `vista.css`, `app.js` y `firma9/`. `node construir.mjs --comprobar` confirma que la página publicada corresponde al código. La política de contenido solo permite los dos scripts incluidos, identificados por su huella SHA-256, y ninguna conexión de red.
+
 ## Pruebas y referencias
 
-Con Node.js 24 actualizado, ejecutar `npm ci` y luego `npm test` en esta carpeta. Las pruebas verifican recuperación, límites de tamaño, rechazos de datos dañados o credenciales incorrectas y compatibilidad de los dos formatos con las API criptográficas nativas de Node. La compatibilidad funcional no constituye una evaluación de seguridad.
+Con Node.js 24 actualizado, ejecutar `npm ci` y luego `npm test` en esta carpeta. Las pruebas verifican recuperación, límites de tamaño, rechazos de datos dañados o credenciales incorrectas y compatibilidad de los dos formatos con las API criptográficas nativas de Node, además de la comprobación del respaldo. `npm run navegador` recorre la página publicada en Chrome. La variable `NAVEGADOR` admite también `firefox` y `webkit`. La compatibilidad funcional no constituye una evaluación de seguridad.
 
 - [ML-KEM en FIPS 203, NIST](https://doi.org/10.6028/NIST.FIPS.203) y [biblioteca noble-post-quantum](https://www.npmjs.com/package/@noble/post-quantum).
 - [GCM en SP 800-38D, NIST](https://doi.org/10.6028/NIST.SP.800-38D).

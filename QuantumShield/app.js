@@ -1,8 +1,9 @@
-import { generar, guardar, abrir, cifrar, descifrar } from './motor.js';
+import { generar, guardar, cifrar, descifrar } from './motor.js';
+import { abrirCopia, comprobarRespaldo, fraseFacil, sugerirFrase } from './respaldo.js';
 const $=id=>document.getElementById(id);
 const muestra=new TextEncoder().encode('QuantumShield · Archivo de prueba\nEl contenido se ha recuperado.\n');
 const tope=10*1024*1024;
-let par,copia,archivo,restaurar=false,inversa=false,ocupado=false,turno=0;
+let par,copia,archivo,comprobado=false,restaurar=false,inversa=false,ocupado=false,turno=0;
 function aviso(texto='',error=false){
  $('feedback').textContent=texto;$('feedback').hidden=!texto;
  $('feedback').classList.toggle('error',error);
@@ -13,6 +14,17 @@ function descargar(bytes,nombre){
  a.download=nombre;
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
+function sugerida(frase=''){
+ $('phrase').textContent=frase;
+ $('phraseBox').hidden=!frase;
+}
+// Solo se puede cifrar después de abrir la copia guardada con la frase.
+function respaldo(ok){
+ comprobado=ok;
+ $('proof').reset();$('proof').hidden=ok;
+ $('work').hidden=!ok;
+ document.querySelector('#opened h2').textContent=ok?'Bóveda abierta':'Comprueba tu respaldo';
+}
 function modo(rest){
  restaurar=rest;
  $('keys').reset();
@@ -21,6 +33,7 @@ function modo(rest){
  $('keyField').hidden=!rest;
  $('keyFile').required=rest;
  $('repeat').hidden=rest;
+ $('suggest').hidden=rest;sugerida();
  $('pass2').required=!rest;
  $('hint').textContent=rest?'Selecciona tu archivo de claves y escribe la frase exacta, incluidos los espacios.':'Crea una frase para proteger el archivo de claves que vas a descargar. Necesitarás ambos para volver a abrir la bóveda.';
  $('enter').querySelector('span').textContent=rest?'Abrir con mis claves':'Crear y descargar claves';
@@ -44,7 +57,7 @@ function operacion(dec){
  inversa=dec;
  $('seal').setAttribute('aria-pressed',!dec);
  $('unseal').setAttribute('aria-pressed',dec);
- $('file').value='';$('file').accept=dec?'.qsf':'';
+ $('file').value='';
  $('file').setAttribute('aria-label',dec?'Seleccionar archivo cifrado':'Seleccionar archivo de prueba');
  $('sample').hidden=dec;
  $('go').querySelector('span').textContent=dec?'Descifrar y descargar':'Cifrar y descargar';
@@ -58,18 +71,32 @@ function bloquear(activo){
 function limpiar(){
  turno++;par?.secretKey.fill(0);par=null;
  copia?.fill(0);copia=null;
- operacion(false);modo(true);
+ respaldo(false);operacion(false);modo(true);
  $('opened').hidden=true;$('start').hidden=false;
  bloquear(false);
 }
 $('create').onclick=()=>modo(false);
 $('restore').onclick=()=>modo(true);
+$('suggest').onclick=()=>{
+ const frase=sugerirFrase();
+ $('pass').value=$('pass2').value=frase;
+ aviso();sugerida(frase);
+};
+$('pass').oninput=()=>{
+ if($('phraseBox').hidden)return;
+ sugerida();$('pass2').value='';
+};
 $('keys').onsubmit=async ev=>{
  ev.preventDefault();
  if(ocupado)return;
- const frase=$('pass').value;
- if(Array.from(frase.trim()).length<12)return aviso('La frase debe tener al menos 12 caracteres sin contar los espacios al principio o al final.',true);
- if(!restaurar&&frase!==$('pass2').value)return aviso('Las frases no coinciden.',true);
+ let frase=$('pass').value;
+ if(!restaurar){
+    frase=frase.normalize('NFC');
+    if(Array.from(frase.trim()).length<12)return aviso('La frase debe tener al menos 12 caracteres sin contar los espacios al principio o al final.',true);
+    if(frase!==$('pass2').value.normalize('NFC'))return aviso('Las frases no coinciden.',true);
+    const motivo=fraseFacil(frase);
+    if(motivo)return aviso(motivo,true);
+ }
  const id=++turno;
  let claves,bytes;
  bloquear(true);aviso('Procesando claves…');
@@ -78,7 +105,7 @@ $('keys').onsubmit=async ev=>{
        const f=$('keyFile').files[0];
        if(f?.size!==2448)throw new Error('Selecciona una copia de claves .qsk válida.');
        bytes=new Uint8Array(await f.arrayBuffer());
-       claves=await abrir(bytes,frase);
+       claves=await abrirCopia(bytes,frase);
     }else{
        claves=await generar();
        bytes=await guardar(claves,frase);
@@ -86,9 +113,10 @@ $('keys').onsubmit=async ev=>{
     if(turno!==id){claves.secretKey.fill(0);return}
     if(!restaurar)descargar(bytes,'claves.qsk');
     par=claves;copia=bytes;
-    $('keys').reset();
+    $('keys').reset();sugerida();
     $('start').hidden=true;$('opened').hidden=false;
-    $('keyHint').textContent=restaurar?'Claves restauradas. Puedes recuperar tus archivos .qsf.':'Comprueba que has guardado claves.qsk. Sin ese archivo y tu frase no podrás volver a abrir la bóveda.';
+    respaldo(restaurar);
+    $('keyHint').textContent=restaurar?'Claves restauradas. Puedes recuperar tus archivos .qsf.':'Se ha descargado claves.qsk. Selecciónalo y escribe tu frase para confirmar que podrás recuperar tus archivos. Después podrás cifrar.';
     operacion(restaurar);
  }catch(e){
     claves?.secretKey.fill(0);
@@ -97,6 +125,26 @@ $('keys').onsubmit=async ev=>{
     if(turno===id){
        bloquear(false);
        if(par)document.querySelector('#opened h2').focus();
+    }
+ }
+};
+$('proof').onsubmit=async ev=>{
+ ev.preventDefault();
+ if(ocupado||!par)return;
+ const f=$('proofFile').files[0],frase=$('proofPass').value,publica=par.publicKey,id=++turno;
+ bloquear(true);aviso('Comprobando el respaldo…');
+ try{
+    if(f?.size!==2448)throw new Error('Selecciona el archivo claves.qsk que has guardado.');
+    await comprobarRespaldo(new Uint8Array(await f.arrayBuffer()),frase,publica);
+    if(turno!==id)return;
+    respaldo(true);operacion(false);
+    $('keyHint').textContent='Respaldo comprobado. Guarda otra copia de claves.qsk fuera de este equipo y la frase en un lugar distinto.';
+ }catch(e){
+    if(turno===id)aviso(e.message+(e.message.startsWith('Frase incorrecta')?' Si no recuerdas la frase, cierra y crea otra bóveda. Aún no has cifrado nada.':''),true);
+ }finally{
+    if(turno===id){
+       bloquear(false);
+       if(comprobado)document.querySelector('#opened h2').focus();
     }
  }
 };
@@ -114,7 +162,7 @@ $('area').ondrop=e=>{
  if(!ocupado){$('file').value='';elegir(e.dataTransfer.files[0])}
 };
 $('go').onclick=async()=>{
- if(!archivo||ocupado||!par)return;
+ if(!archivo||ocupado||!par||!comprobado)return;
  const id=++turno;
  bloquear(true);aviso('Procesando archivo…');
  let datos,salida;

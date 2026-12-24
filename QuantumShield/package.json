@@ -9,12 +9,15 @@
     "node": ">=24.7"
   },
   "scripts": {
-    "test": "node --test motor.test.js"
+    "test": "node --test motor.test.js",
+    "construir": "node construir.mjs",
+    "comprobar": "node construir.mjs --comprobar"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "lucide-static": "1.94.0"
   }
 }

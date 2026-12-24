@@ -34,4 +34,4 @@ La bóveda cifra en QSF2, que guarda el nombre original dentro del contenido cif
 
 Un `.qsf` nuevo no se abre con una copia anterior de la página. `NAVEGADOR=msedge` permite el recorrido en Windows sin Chrome.
 
-Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas direcciones con Node y OpenSSL), `npm run comprobar`, `npm run navegador` con Edge (5), `node fase16.mjs`, fases anteriores y páginas de firmas y Mac idénticas. Pendiente repetir en Node 24, Chrome, Firefox y WebKit, que ejecuta GitHub al subir la rama.
+Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas direcciones con Node y OpenSSL), `npm run comprobar`, `npm run navegador` con Edge (5), `node fase16.mjs`, fases anteriores y páginas de firmas y Mac idénticas. GitHub las repitió con Node 24, Chrome, Firefox y WebKit.

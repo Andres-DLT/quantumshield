@@ -16,7 +16,6 @@ Pruebas. En QuantumShield con Node 24: `npm ci --ignore-scripts`, `npm test` (11
 
 Pendiente.
 
-- Activar la redirección de github.io. Ver la última sección.
 - Revisión de seguridad independiente antes de admitir archivos reales.
 - Probar descarga y selección de `claves.qsk` en un iPhone y en la Mac física. WebKit en Linux no sustituye a Safari.
 - No actualizar `@noble/post-quantum` sin contrastar antes los vectores oficiales de ML-KEM y ML-DSA.
@@ -38,11 +37,8 @@ Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas di
 
 ## Redirección de github.io · 24 dic 2026
 
-`paginas-github/` contiene las únicas páginas que publicará https://andres-dlt.github.io/quantumshield/. Llevan a la dirección propia sin scripts ni campos. `historico.html` y las rutas desconocidas llevan a la portada. El histórico sigue en el repositorio. `pagina/redireccion.test.mjs` prueba cada ruta con y sin JavaScript.
+`paginas-github/` contiene las únicas páginas que publica https://andres-dlt.github.io/quantumshield/. Llevan a la dirección propia sin scripts ni campos. `historico.html` y las rutas desconocidas llevan a la portada. El histórico sigue en el repositorio. `pagina/redireccion.test.mjs` prueba cada ruta con y sin JavaScript.
 
-Activación, en este orden. Hasta completarla, la copia antigua sigue publicada.
+Activada el 24 dic 2026. El origen de Pages es «GitHub Actions» y `redireccion.yml` publica la carpeta al cambiar en `main`. Si el flujo falla, lanzarlo a mano en Actions sobre `main`. No volver a publicar desde la rama, porque la bóveda se serviría de nuevo en ese origen.
 
-1. En Settings, Pages, cambiar el origen de la rama `main` a «GitHub Actions».
-2. Fusionar la rama. El flujo `redireccion.yml` publica la carpeta. Si se fusionó antes de cambiar el origen, o si el flujo falló, lanzarlo a mano en Actions sobre `main`.
-3. Comprobar que la portada, `firmas.html`, `mac.html` y `historico.html` redirigen y que `RELEVO.md` responde 404.
-4. Cambiar la dirección que muestra el repositorio en GitHub por la propia.
+Pruebas en la dirección pública con Edge. La portada, `firmas.html`, `mac.html`, `historico.html`, el kit y una ruta desconocida redirigen. `RELEVO.md` y el código responden 404. El repositorio muestra la dirección propia.

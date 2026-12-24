@@ -7,13 +7,13 @@ import {readFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import playwright from 'playwright-core';
 
-const nombre = process.env.NAVEGADOR ?? 'chrome', html = readFileSync(new URL('../../index.html', import.meta.url));
+const nombre = process.env.NAVEGADOR ?? 'chrome', html = readFileSync(new URL('../../index.html', import.meta.url)), firmas = readFileSync(new URL('../../firmas.html', import.meta.url));
 const frase = 'Un camión verde cruza la montaña';
 const archivo = (name, buffer) => ({name, mimeType: 'application/octet-stream', buffer});
 
 // Se sirve con las mismas cabeceras que la dirección pública. /sin-cabeceras es el control de la prueba de marcos.
 const cabeceras = Object.fromEntries(JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')).headers[0].headers.map(h => [h.key, h.value]));
-const servidor = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', ...(q.url === '/sin-cabeceras' ? {} : cabeceras)}).end(html));
+const servidor = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', ...(q.url === '/sin-cabeceras' ? {} : cabeceras)}).end(q.url === '/firmas.html' ? firmas : html));
 // Otro puerto es otro origen. Incrusta la dirección indicada tras la interrogación.
 const ajeno = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html'}).end(`<iframe src="${origen}${q.url.split('?')[1] ?? ''}"></iframe>`));
 for (const s of [servidor, ajeno]) await new Promise(r => s.listen(0, '127.0.0.1', r));
@@ -21,15 +21,21 @@ const origen = `http://127.0.0.1:${servidor.address().port}/`;
 const navegador = nombre === 'chrome' ? await playwright.chromium.launch({channel: 'chrome'}) : await playwright[nombre].launch();
 test.after(async () => { await navegador.close(); servidor.close(); ajeno.close(); });
 
-async function abrirPagina(t, opciones) {
+async function abrirPagina(t, opciones, ruta = '') {
   const contexto = await navegador.newContext({acceptDownloads: true, ...opciones}), pagina = await contexto.newPage(), errores = [], externas = [];
   pagina.on('pageerror', e => errores.push(String(e)));
   pagina.on('console', m => m.type() === 'error' && errores.push(m.text()));
-  contexto.on('request', r => { if (!/^(blob|data):/.test(r.url()) && r.url() !== origen) externas.push(r.url()); });
+  contexto.on('request', r => { if (!/^(blob|data):/.test(r.url()) && r.url() !== origen + ruta) externas.push(r.url()); });
   t.after(() => contexto.close());
-  await pagina.goto(origen);
+  await pagina.goto(origen + ruta);
   return {pagina, errores, externas};
 }
+const ejecutaAjeno = pagina => pagina.evaluate(() => {
+  const s = document.createElement('script');
+  s.textContent = 'window.inyectado = true';
+  document.body.append(s);
+  return window.inyectado === true;
+});
 async function descarga(pagina, accion) {
   const [d] = await Promise.all([pagina.waitForEvent('download'), accion()]);
   return {nombre: d.suggestedFilename(), bytes: await readFile(await d.path())};
@@ -129,18 +135,20 @@ test('Se rechazan frases previsibles y la frase sugerida funciona', async t => {
 
 test('La política de la página bloquea scripts añadidos', async t => {
   const {pagina} = await abrirPagina(t);
-  const ejecutado = await pagina.evaluate(() => {
-    const s = document.createElement('script');
-    s.textContent = 'window.inyectado = true';
-    document.body.append(s);
-    return window.inyectado === true;
-  });
-  assert.equal(ejecutado, false);
+  assert.equal(await ejecutaAjeno(pagina), false);
   // Los dos bloques propios sí funcionan.
   await pagina.click('#demo');
   await pagina.locator('#result', {hasText: 'Copia idéntica'}).waitFor();
   await pagina.selectOption('#tr-modo', 'destino');
   assert.equal(await pagina.isVisible('#tr-destino'), true);
+});
+
+test('La página de firmas funciona solo con su propio script', async t => {
+  const {pagina, errores, externas} = await abrirPagina(t, {}, 'firmas.html');
+  await pagina.click('#go');
+  await pagina.locator('#status', {hasText: '8 de 8 comprobaciones correctas'}).waitFor();
+  assert.deepEqual([errores, externas], [[], []]);
+  assert.equal(await ejecutaAjeno(pagina), false);
 });
 
 test('Otra página no puede incrustar la bóveda', async t => {

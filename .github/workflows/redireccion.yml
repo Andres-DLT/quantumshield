@@ -1,0 +1,32 @@
+# Publica solo las redirecciones de paginas-github/ en andres-dlt.github.io/quantumshield.
+# Requiere elegir «GitHub Actions» como origen en Settings, Pages.
+name: Redirección de github.io
+on:
+  push:
+    branches: [main]
+    paths: [paginas-github/**, .github/workflows/redireccion.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: paginas-github
+      - id: publicacion
+        uses: actions/deploy-pages@v5

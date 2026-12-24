@@ -1,8 +1,8 @@
-import { generar, guardar, cifrar, descifrar } from './motor.js';
+import { generar, guardar, maximo as tope } from './motor.js';
+import { cifrarConNombre, abrirArchivo, extraConNombre } from './archivo.js';
 import { abrirCopia, comprobarRespaldo, fraseFacil, sugerirFrase } from './respaldo.js';
 const $=id=>document.getElementById(id);
 const muestra=new TextEncoder().encode('QuantumShield · Archivo de prueba\nEl contenido se ha recuperado.\n');
-const tope=10*1024*1024;
 let par,copia,archivo,comprobado=false,restaurar=false,inversa=false,ocupado=false,turno=0;
 function aviso(texto='',error=false){
  $('feedback').textContent=texto;$('feedback').hidden=!texto;
@@ -46,7 +46,7 @@ function elegir(f){
  $('dropTitle').textContent=inversa?'Elegir archivo cifrado (.qsf)':'Elegir archivo de prueba';
  $('dropInfo').textContent=inversa?'O arrástralo aquí':'O arrástralo aquí · Hasta 10 MiB';
  if(!f)return;
- if(f.size>tope+(inversa?1120:0))return aviso('El archivo supera el tamaño admitido.',true);
+ if(f.size>tope+(inversa?extraConNombre:0))return aviso('El archivo supera el tamaño admitido.',true);
  if(inversa&&f.size<1120)return aviso('Selecciona un archivo .qsf válido.',true);
  archivo=f;
  $('dropTitle').textContent=f.name;
@@ -165,14 +165,17 @@ $('go').onclick=async()=>{
  if(!archivo||ocupado||!par||!comprobado)return;
  const id=++turno;
  bloquear(true);aviso('Procesando archivo…');
- let datos,salida;
+ let datos,salida,nombre='archivo.qsf';
  try{
    datos=new Uint8Array(await archivo.arrayBuffer());
    if(turno!==id)return;
-   salida=inversa?await descifrar(par.secretKey,datos):await cifrar(par.publicKey,datos);
+   if(inversa){
+      const abierto=await abrirArchivo(par.secretKey,datos);
+      salida=abierto.datos;nombre=abierto.nombre;
+   }else salida=await cifrarConNombre(par.publicKey,archivo.name,datos);
    if(turno!==id)return;
-   descargar(salida,inversa?'recuperado.bin':'archivo.qsf');
-   aviso(inversa?'Copia recuperada. Cambia la extensión .bin por la original (.txt para el ejemplo).':'Archivo cifrado. Para recuperarlo elige «Descifrar» y selecciona el .qsf descargado.');
+   descargar(salida,nombre||'recuperado.bin');
+   aviso(inversa?(nombre?'Copia recuperada como «'+nombre+'». El nombre lo eligió quien cifró el archivo.':'Copia recuperada. Este archivo no guarda su nombre. Cambia la extensión .bin por la original.'):'Archivo cifrado. Para recuperarlo elige «Descifrar» y selecciona el .qsf descargado.');
  }catch(e){if(turno===id)aviso(e.message,true)}
  finally{datos?.fill(0);salida?.fill(0);if(turno===id)bloquear(false)}
 };
@@ -183,9 +186,9 @@ $('demo').onclick=async()=>{
  let temp;
  try{
    temp=await generar();
-   const contenedor=await cifrar(temp.publicKey,muestra);
-   const vuelta=await descifrar(temp.secretKey,contenedor);
-   if(vuelta.length!==muestra.length||!vuelta.every((b,i)=>b===muestra[i]))throw new Error();
+   const contenedor=await cifrarConNombre(temp.publicKey,'ejemplo.txt',muestra);
+   const {nombre,datos:vuelta}=await abrirArchivo(temp.secretKey,contenedor);
+   if(nombre!=='ejemplo.txt'||vuelta.length!==muestra.length||!vuelta.every((b,i)=>b===muestra[i]))throw new Error();
    $('result').innerHTML='<strong>Copia idéntica al original</strong>'+muestra.length+' bytes originales → '+contenedor.length+' cifrados → '+vuelta.length+' recuperados.';
  }catch{
    $('result').textContent='La demostración no se completó. Usa un navegador actualizado con Web Crypto.';

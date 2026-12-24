@@ -1,11 +1,12 @@
 // Recorrido completo de la página publicada en un navegador real. Solo usa datos sintéticos.
-// NAVEGADOR=chrome (predeterminado), firefox o webkit. Los dos últimos se instalan con npx playwright-core install.
+// NAVEGADOR=chrome (predeterminado), msedge, firefox o webkit. Los dos últimos se instalan con npx playwright-core install.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import playwright from 'playwright-core';
+import {abrir, cifrar} from '../motor.js';
 
 const nombre = process.env.NAVEGADOR ?? 'chrome', html = readFileSync(new URL('../../index.html', import.meta.url)), firmas = readFileSync(new URL('../../firmas.html', import.meta.url));
 const frase = 'Un camión verde cruza la montaña';
@@ -18,14 +19,14 @@ const servidor = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/
 const ajeno = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html'}).end(`<iframe src="${origen}${q.url.split('?')[1] ?? ''}"></iframe>`));
 for (const s of [servidor, ajeno]) await new Promise(r => s.listen(0, '127.0.0.1', r));
 const origen = `http://127.0.0.1:${servidor.address().port}/`;
-const navegador = nombre === 'chrome' ? await playwright.chromium.launch({channel: 'chrome'}) : await playwright[nombre].launch();
+const navegador = ['chrome', 'msedge'].includes(nombre) ? await playwright.chromium.launch({channel: nombre}) : await playwright[nombre].launch();
 test.after(async () => { await navegador.close(); servidor.close(); ajeno.close(); });
 
 async function abrirPagina(t, opciones, ruta = '') {
   const contexto = await navegador.newContext({acceptDownloads: true, ...opciones}), pagina = await contexto.newPage(), errores = [], externas = [];
   pagina.on('pageerror', e => errores.push(String(e)));
   pagina.on('console', m => m.type() === 'error' && errores.push(m.text()));
-  contexto.on('request', r => { if (!/^(blob|data):/.test(r.url()) && r.url() !== origen + ruta) externas.push(r.url()); });
+  contexto.on('request', r => { if (!/^(blob|data|edge):/.test(r.url()) && r.url() !== origen + ruta) externas.push(r.url()); });
   t.after(() => contexto.close());
   await pagina.goto(origen + ruta);
   return {pagina, errores, externas};
@@ -91,11 +92,20 @@ test('Solo se cifra después de comprobar el respaldo y el archivo se recupera',
   await pagina.locator('#keyHint', {hasText: 'Claves restauradas'}).waitFor();
   await pagina.setInputFiles('#file', archivo('archivo.qsf', cifrado.bytes));
   const vuelta = await descarga(pagina, () => pagina.click('#go'));
+  assert.equal(vuelta.nombre, 'ejemplo.txt');
   assert.equal(vuelta.bytes.toString(), 'QuantumShield · Archivo de prueba\nEl contenido se ha recuperado.\n');
   // Una bóveda abierta con su copia ya está comprobada.
   await pagina.click('#seal');
   await pagina.setInputFiles('#file', archivo('nota.txt', Buffer.from('sintético')));
-  assert.equal((await descarga(pagina, () => pagina.click('#go'))).bytes.length, Buffer.byteLength('sintético') + 1120);
+  assert.equal((await descarga(pagina, () => pagina.click('#go'))).bytes.length, Buffer.byteLength('sintético') + 1376);
+  // Los archivos QSF1 anteriores se abren sin nombre.
+  const {publicKey, secretKey} = await abrir(new Uint8Array(claves.bytes), frase);
+  secretKey.fill(0);
+  await pagina.click('#unseal');
+  await pagina.setInputFiles('#file', archivo('antiguo.qsf', Buffer.from(await cifrar(publicKey, new TextEncoder().encode('anterior')))));
+  const anterior = await descarga(pagina, () => pagina.click('#go'));
+  assert.deepEqual([anterior.nombre, anterior.bytes.toString()], ['recuperado.bin', 'anterior']);
+  await aviso(pagina, 'no guarda su nombre');
 
   assert.deepEqual(errores, []);
   assert.deepEqual(externas, []);

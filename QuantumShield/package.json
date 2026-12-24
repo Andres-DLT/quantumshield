@@ -9,7 +9,7 @@
     "node": ">=24.7"
   },
   "scripts": {
-    "test": "node --test motor.test.js respaldo.test.js",
+    "test": "node --test motor.test.js nombre.test.js respaldo.test.js",
     "construir": "node construir.mjs",
     "comprobar": "node construir.mjs --comprobar",
     "navegador": "node --test --test-timeout=90000 pagina/navegador.test.mjs"

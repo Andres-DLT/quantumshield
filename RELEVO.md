@@ -19,7 +19,6 @@ Pendiente.
 - Decidir si la copia de https://andres-dlt.github.io/quantumshield/ redirige a la dirección propia. Esa copia comparte origen con otras páginas, que podrían leer sus campos.
 - Revisión de seguridad independiente antes de admitir archivos reales.
 - Probar descarga y selección de `claves.qsk` en un iPhone y en la Mac física. WebKit en Linux no sustituye a Safari.
-- Conservar el nombre original dentro del archivo cifrado. Requiere un formato nuevo.
 - No actualizar `@noble/post-quantum` sin contrastar antes los vectores oficiales de ML-KEM y ML-DSA.
 - Cinco suites históricas necesitan archivos que no están en el repositorio: `custodia-local`, `inventario-local`, `boveda-local`, `retorno10` y `firmas-web/interop-slh.mjs`.
 
@@ -28,3 +27,11 @@ Pendiente.
 La bóveda se publica en https://quantumshield-mu.vercel.app/, separada de EpiGenome. Solo comparte origen con `firmas.html` y `mac.html`. Las tres páginas ejecutan únicamente sus propios scripts, identificados por huella. El proyecto `quantumshield` de Vercel despliega `main` en cada cambio y crea una vista previa privada de las demás ramas.
 
 Pruebas en la dirección publicada. `index.html` coincide byte a byte con el repositorio. Las cabeceras de `vercel.json` están activas. La prueba rápida recuperó una copia idéntica. Cargan `firmas.html` y `mac.html`. El resto del repositorio responde 404. En Chrome, Firefox y WebKit otra página no puede incrustar la bóveda.
+
+## Nombre original · 24 dic 2026
+
+La bóveda cifra en QSF2, que guarda el nombre original dentro del contenido cifrado, y recupera el archivo con ese nombre. Los QSF1 anteriores se abren y se descargan como `recuperado.bin`. El formato nuevo está en `archivo.js`. `motor.js` solo exporta piezas que ya tenía, porque `mac.html` lo incluye y debe seguir idéntica. `nombre.js` limpia el nombre al cifrar y al recuperar. [Detalle](QuantumShield/FORMATO.md#qsf2--archivo-cifrado-con-su-nombre).
+
+Un `.qsf` nuevo no se abre con una copia anterior de la página. `NAVEGADOR=msedge` permite el recorrido en Windows sin Chrome.
+
+Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas direcciones con Node y OpenSSL), `npm run comprobar`, `npm run navegador` con Edge (5), `node fase16.mjs`, fases anteriores y páginas de firmas y Mac idénticas. GitHub las repitió con Node 24, Chrome, Firefox y WebKit.

@@ -145,11 +145,11 @@ test('La política de la página bloquea scripts añadidos', async t => {
 
 test('Otra página no puede incrustar la bóveda', async t => {
   const {pagina} = await abrirPagina(t);
-  const campos = async ruta => {
-    await pagina.goto(`http://127.0.0.1:${ajeno.address().port}/?${ruta}`);
-    await pagina.waitForTimeout(1500);
-    return pagina.frameLocator('iframe').locator('#pass').count();
+  // Con límite de espera. Firefox no responde a consultas dentro de un marco bloqueado.
+  const visible = async ruta => {
+    await pagina.goto(`http://127.0.0.1:${ajeno.address().port}/?${ruta}`, {waitUntil: 'commit'});
+    return pagina.frameLocator('iframe').locator('#pass').waitFor({state: 'attached', timeout: 4000}).then(() => true, () => false);
   };
-  assert.equal(await campos('sin-cabeceras'), 1);
-  assert.equal(await campos(''), 0);
+  assert.equal(await visible('sin-cabeceras'), true);
+  assert.equal(await visible(''), false);
 });

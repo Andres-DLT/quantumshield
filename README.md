@@ -25,4 +25,4 @@ El lote cifrado M1-01.qst y su referencia M1-01.qsr se entregan al dispositivo a
 
 Creado por **Andres De La Torre F.** ([Andres-DLT](https://github.com/Andres-DLT)). Código publicado bajo [licencia MIT](LICENSE). Toda copia o trabajo derivado debe conservar el aviso de copyright con el nombre del autor.
 
-Los componentes de terceros incluidos en los HTML conservan sus licencias: noble (MIT) y Lucide (ISC).
+Los componentes de terceros incluidos en los HTML conservan sus licencias: noble (MIT), Lucide (ISC) y las tipografías Manrope e IBM Plex Mono (SIL OFL 1.1).

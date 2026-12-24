@@ -11,11 +11,15 @@ const nombre = process.env.NAVEGADOR ?? 'chrome', html = readFileSync(new URL('.
 const frase = 'Un camión verde cruza la montaña';
 const archivo = (name, buffer) => ({name, mimeType: 'application/octet-stream', buffer});
 
-const servidor = createServer((_, r) => r.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(html));
-await new Promise(r => servidor.listen(0, '127.0.0.1', r));
+// Se sirve con las mismas cabeceras que la dirección pública. /sin-cabeceras es el control de la prueba de marcos.
+const cabeceras = Object.fromEntries(JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')).headers[0].headers.map(h => [h.key, h.value]));
+const servidor = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', ...(q.url === '/sin-cabeceras' ? {} : cabeceras)}).end(html));
+// Otro puerto es otro origen. Incrusta la dirección indicada tras la interrogación.
+const ajeno = createServer((q, r) => r.writeHead(200, {'Content-Type': 'text/html'}).end(`<iframe src="${origen}${q.url.split('?')[1] ?? ''}"></iframe>`));
+for (const s of [servidor, ajeno]) await new Promise(r => s.listen(0, '127.0.0.1', r));
 const origen = `http://127.0.0.1:${servidor.address().port}/`;
 const navegador = nombre === 'chrome' ? await playwright.chromium.launch({channel: 'chrome'}) : await playwright[nombre].launch();
-test.after(async () => { await navegador.close(); servidor.close(); });
+test.after(async () => { await navegador.close(); servidor.close(); ajeno.close(); });
 
 async function abrirPagina(t, opciones) {
   const contexto = await navegador.newContext({acceptDownloads: true, ...opciones}), pagina = await contexto.newPage(), errores = [], externas = [];
@@ -137,4 +141,15 @@ test('La política de la página bloquea scripts añadidos', async t => {
   await pagina.locator('#result', {hasText: 'Copia idéntica'}).waitFor();
   await pagina.selectOption('#tr-modo', 'destino');
   assert.equal(await pagina.isVisible('#tr-destino'), true);
+});
+
+test('Otra página no puede incrustar la bóveda', async t => {
+  const {pagina} = await abrirPagina(t);
+  const campos = async ruta => {
+    await pagina.goto(`http://127.0.0.1:${ajeno.address().port}/?${ruta}`);
+    await pagina.waitForTimeout(1500);
+    return pagina.frameLocator('iframe').locator('#pass').count();
+  };
+  assert.equal(await campos('sin-cabeceras'), 1);
+  assert.equal(await campos(''), 0);
 });

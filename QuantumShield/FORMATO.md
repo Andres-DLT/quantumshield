@@ -73,7 +73,7 @@ Abrir una bóveda desde su archivo cumple el mismo fin. La comprobación demuest
 
 `node construir.mjs` genera `index.html` a partir de `pagina/`, `vista.html`, `vista.css`, `app.js` y `firma9/`. `node construir.mjs --comprobar` confirma que la página publicada corresponde al código. La política de contenido solo permite los dos scripts incluidos, identificados por su huella SHA-256, y ninguna conexión de red.
 
-La página se publica en una dirección propia, https://quantumshield-mu.vercel.app. Solo comparte origen con `firmas.html` y `mac.html`, de este repositorio, que también limitan sus scripts por huella. Las páginas de otros sitios no pueden leer sus campos. Las cabeceras de `vercel.json` también impiden incrustarla en otro sitio. `.vercelignore` publica solo las tres páginas y el kit.
+La página se publica en una dirección propia, https://quantumshield-mu.vercel.app. Solo comparte origen con `firmas.html` y `mac.html`, de este repositorio, que también limitan sus scripts por huella. Las páginas de otros sitios no pueden leer sus campos. Las cabeceras de `vercel.json` también impiden incrustarla en otro sitio. `.vercelignore` publica solo las tres páginas y el kit. La dirección anterior en `github.io` solo debe publicar las redirecciones de `paginas-github/`.
 
 ## Pruebas y referencias
 

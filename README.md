@@ -14,7 +14,7 @@ Software experimental para pruebas de interoperabilidad. Usar solo archivos fict
 
 ## Pruebas de código
 
-En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `npm run comprobar`, `npm run navegador` y `node fase16.mjs`. GitHub repite estas pruebas en cada cambio, con la página en Chrome, Firefox y WebKit. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. Los archivos HTML en la raíz funcionan directamente por HTTPS.
+En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `npm run comprobar`, `npm run navegador` y `node fase16.mjs`. GitHub repite estas pruebas en cada cambio, con la página en Chrome, Firefox y WebKit. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. `index.html`, `firmas.html` y `mac.html` funcionan directamente por HTTPS en la dirección propia. `historico.html` se conserva solo como archivo del repositorio.
 
 ## Mac M1
 

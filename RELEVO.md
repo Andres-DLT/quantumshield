@@ -16,7 +16,7 @@ Pruebas. En QuantumShield con Node 24: `npm ci --ignore-scripts`, `npm test` (11
 
 Pendiente.
 
-- Decidir si la copia de https://andres-dlt.github.io/quantumshield/ redirige a la dirección propia. Esa copia comparte origen con otras páginas, que podrían leer sus campos.
+- Activar la redirección de github.io. Ver la última sección.
 - Revisión de seguridad independiente antes de admitir archivos reales.
 - Probar descarga y selección de `claves.qsk` en un iPhone y en la Mac física. WebKit en Linux no sustituye a Safari.
 - No actualizar `@noble/post-quantum` sin contrastar antes los vectores oficiales de ML-KEM y ML-DSA.
@@ -35,3 +35,14 @@ La bóveda cifra en QSF2, que guarda el nombre original dentro del contenido cif
 Un `.qsf` nuevo no se abre con una copia anterior de la página. `NAVEGADOR=msedge` permite el recorrido en Windows sin Chrome.
 
 Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas direcciones con Node y OpenSSL), `npm run comprobar`, `npm run navegador` con Edge (5), `node fase16.mjs`, fases anteriores y páginas de firmas y Mac idénticas. GitHub las repitió con Node 24, Chrome, Firefox y WebKit.
+
+## Redirección de github.io · 24 dic 2026
+
+`paginas-github/` contiene las únicas páginas que publicará https://andres-dlt.github.io/quantumshield/. Llevan a la dirección propia sin scripts ni campos. `historico.html` y las rutas desconocidas llevan a la portada. El histórico sigue en el repositorio. `pagina/redireccion.test.mjs` prueba cada ruta con y sin JavaScript.
+
+Activación, en este orden. Hasta completarla, la copia antigua sigue publicada.
+
+1. En Settings, Pages, cambiar el origen de la rama `main` a «GitHub Actions».
+2. Fusionar la rama. El flujo `redireccion.yml` publica la carpeta. Si se fusionó antes de cambiar el origen, o si el flujo falló, lanzarlo a mano en Actions sobre `main`.
+3. Comprobar que la portada, `firmas.html`, `mac.html` y `historico.html` redirigen y que `RELEVO.md` responde 404.
+4. Cambiar la dirección que muestra el repositorio en GitHub por la propia.

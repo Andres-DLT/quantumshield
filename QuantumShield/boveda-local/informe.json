@@ -1,0 +1,16 @@
+{
+  "version": "QS-REC-2",
+  "utc": "2026-12-25T00:28:13.550Z",
+  "node": "v26.12.1",
+  "antes": 4,
+  "despues": 4,
+  "trasControles": 4,
+  "rechazos": [
+    "alternoAntes",
+    "faltaDestino",
+    "alternoDespues",
+    "versionPrevia",
+    "faltaControl",
+    "frasePrevia"
+  ]
+}

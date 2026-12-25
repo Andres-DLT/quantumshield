@@ -1,0 +1,19 @@
+{
+  "version": "QS-INV-1",
+  "utc": "2026-12-25T00:28:12.963Z",
+  "node": "v26.12.1",
+  "interrupciones": 2,
+  "recuperadas": 4,
+  "originales": 4,
+  "rechazos": [
+    "sustitucion",
+    "orden",
+    "falta",
+    "extra",
+    "respaldo",
+    "generacion",
+    "sesion",
+    "firma",
+    "firmante"
+  ]
+}

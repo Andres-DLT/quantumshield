@@ -4,7 +4,8 @@ import {strict as assert} from 'node:assert';
 import {mkdtempSync,writeFileSync,unlinkSync,rmdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const exe='C:/Program Files/Git/usr/bin/openssl.exe';
+// Necesita OpenSSL 3.5 o superior. La variable OPENSSL indica otra ruta.
+const exe=process.env.OPENSSL??(process.platform==='win32'?'C:/Program Files/Git/usr/bin/openssl.exe':'openssl');
 const dir=mkdtempSync(join(tmpdir(),'QS-SLH-'));
 const files=new Set();
 function put(name,data){writeFileSync(join(dir,name),data,{flag:'wx'});files.add(name)}

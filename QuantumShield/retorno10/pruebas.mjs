@@ -1,12 +1,40 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {registerHooks} from 'node:module';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
 import {huella} from '../referencia-local/pin.mjs';
 import {emitir} from '../firma9/acuse.mjs';
-import {expected,verifyMac,verifyReceipt} from './validar.mjs';
-import {original,remember,bounded} from './cli.mjs';
-const control=bounded(original,expected.referenceBytes);
+import {crear} from '../traslado-local/traslado.mjs';
+// El lote M1-01 es privado y solo está en la X1. Sin él se usa un lote efímero y su huella sustituye a la fijada.
+const lote=new URL('../../Experimentos/M1-01/',import.meta.url),real=existsSync(lote);
+const HUELLA='a1b390190971ee64bf03e3c7e974c822999436b2bfcda4ecdc2e1e6c56635958';
+let efimero;
+if(!real){
+ efimero=(await crear(crypto.randomUUID())).control;
+ const nueva=await huella(efimero);
+ registerHooks({load(url,contexto,siguiente){
+  const r=siguiente(url,contexto);
+  if(!url.endsWith('/retorno10/validar.mjs'))return r;
+  const fuente=Buffer.from(r.source).toString(),fijada="reference: '"+HUELLA+"'";
+  assert.ok(fuente.includes(fijada),'La huella fijada en validar.mjs ha cambiado.');
+  return {...r,source:fuente.replace(fijada,"reference: '"+nueva+"'")};
+ }});
+}
+const {expected,verifyMac,verifyReceipt}=await import('./validar.mjs');
+const {original,remember,bounded}=await import('./cli.mjs');
+function leerEfimero(){
+ const dir=mkdtempSync(join(tmpdir(),'QS-R10-')),ruta=join(dir,'lote.qsr');
+ try{
+  writeFileSync(ruta,efimero,{flag:'wx'});
+  assert.throws(()=>bounded(pathToFileURL(ruta),expected.referenceBytes-1),/Tamaño/);
+  return bounded(pathToFileURL(ruta),expected.referenceBytes);
+ }finally{rmSync(dir,{recursive:true})}
+}
+const control=real?bounded(original,expected.referenceBytes):leerEfimero();
 const bytes=t=>new TextEncoder().encode(t);
 const json={
   sistema:'Darwin',arquitectura:'arm64',python:'3.15.2',historicos:849,total:127,abstenciones:23,segundos:0.321,
@@ -26,9 +54,12 @@ test('JSON de ensayo sintético · tipo, tamaño, plataforma, versión y unicida
  }
  assert.throws(()=>verifyMac(Uint8Array.of(255,255)));
 });
+test('Lote original M1-01 sin cambios',{skip:real?false:'el lote privado solo está en la X1'},async()=>{
+ assert.equal(await huella(control),HUELLA);
+ assert.equal(await huella(readFileSync(new URL('M1-01.qst',lote))),'ab5ce709739c154c136643cd12885e53deb508ddfef3aafdeeff82b205d4dc38');
+});
 test('Firma sintética local · huella aparte, referencia fijada y registro efímero',async()=>{
  assert.equal(await huella(control),expected.reference);
- assert.equal(await huella(readFileSync(new URL('../../Experimentos/M1-01/M1-01.qst',import.meta.url))),'ab5ce709739c154c136643cd12885e53deb508ddfef3aafdeeff82b205d4dc38');
  const payload={archivos:4,bytes:1114173};
  const a=await emitir(expected.reference,payload);
  const b=await emitir(expected.reference,payload);

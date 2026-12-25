@@ -19,4 +19,4 @@ El registro se conserva en disco entre procesos durante el ensayo. Se supone ín
 
 Los cierres son deliberados en dos puntos definidos. Faltan reinicio del sistema, pérdida de energía, confianza en un medio independiente, custodia de frases fuera del lanzador y auditoría. No se usaron datos científicos privados ni se habilitó la bóveda para datos médicos.
 
-Repetir con `node --test QuantumShield/boveda-local/pruebas.mjs`. Registro de referencia en QuantumShield/boveda-local/informe.json.
+Repetir con `node --test QuantumShield/boveda-local/pruebas.mjs`. Registro de referencia en QuantumShield/boveda-local/informe.json. El informe.json del repositorio se regeneró el 25 dic 2026 UTC con Node 26.12.1. El registro original de la X1 no se ha recuperado.

@@ -19,7 +19,7 @@ Pendiente.
 - Revisión de seguridad independiente antes de admitir archivos reales.
 - Probar descarga y selección de `claves.qsk` en un iPhone y en la Mac física. WebKit en Linux no sustituye a Safari.
 - No actualizar `@noble/post-quantum` sin contrastar antes los vectores oficiales de ML-KEM y ML-DSA.
-- Cinco suites históricas necesitan archivos que no están en el repositorio: `custodia-local`, `inventario-local`, `boveda-local`, `retorno10` y `firmas-web/interop-slh.mjs`.
+- Ejecutar `node retorno10/pruebas.mjs` en la X1 con el lote M1-01. Fuera de ella se omite la comprobación de las dos huellas originales.
 
 ## Dirección propia · 24 dic 2026
 
@@ -42,3 +42,13 @@ Pruebas en Windows con Node 26: `npm test` (18, con intercambio QSF2 en ambas di
 Activada el 24 dic 2026. El origen de Pages es «GitHub Actions» y `redireccion.yml` publica la carpeta al cambiar en `main`. Si el flujo falla, lanzarlo a mano en Actions sobre `main`. No volver a publicar desde la rama, porque la bóveda se serviría de nuevo en ese origen.
 
 Pruebas en la dirección pública con Edge. La portada, `firmas.html`, `mac.html`, `historico.html`, el kit y una ruta desconocida redirigen. `RELEVO.md` y el código responden 404. El repositorio muestra la dirección propia.
+
+## Pruebas históricas · 24 dic 2026
+
+Las cinco suites históricas vuelven a funcionar desde una copia limpia del repositorio.
+
+- `custodia-local`, `inventario-local` y `boveda-local`. Sus `informe.json` son nuevos, generados con `--guardar`. Solo contienen métricas. Los registros originales de la X1 no se han recuperado.
+- `retorno10`. Sin el lote privado M1-01 usa un lote efímero, como las fases 11 a 14. Con él comprueba el original.
+- `firmas-web/interop-slh.mjs`. Solo necesitaba OpenSSL 3.5 o superior. La variable `OPENSSL` indica otra ruta.
+
+En local pasan con Windows, Node 26 y OpenSSL 4.1. El flujo de GitHub las ejecuta en Windows, y las cuatro primeras también en Linux.

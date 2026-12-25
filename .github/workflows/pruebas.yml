@@ -27,7 +27,25 @@ jobs:
       - name: Retorno firmado y registro
         run: node fase16.mjs
       - name: Fases anteriores
-        run: for f in recuperacion-local enlace11 enlace12 enlace13; do node $f/pruebas.mjs; done
+        run: for f in recuperacion-local custodia-local inventario-local boveda-local retorno10 enlace11 enlace12 enlace13; do node $f/pruebas.mjs; done
+  # Las fases históricas nacieron en Windows. SLH-DSA necesita el OpenSSL de Git para Windows, 3.5 o superior.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: QuantumShield
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Fases históricas
+        run: for f in recuperacion-local custodia-local inventario-local boveda-local retorno10; do node $f/pruebas.mjs; done
+      - name: SLH-DSA entre noble y OpenSSL
+        run: node firmas-web/interop-slh.mjs
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 15

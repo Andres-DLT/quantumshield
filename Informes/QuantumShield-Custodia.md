@@ -22,6 +22,6 @@ El ensayo confía en el equipo, el motor y las muestras de referencia. Protege l
 | Pérdida del equipo o interrupción | Antes de cualquier migración real, separar respaldo y frase bajo custodia controlada, restaurar en otro soporte y equipo, verificar el lote y registrar conformidad. Conservar el origen hasta completar esta verificación. Falta probar persistencia ante interrupciones. |
 | Equipo comprometido o material en memoria | El proceso accede a datos en claro. El borrado de búferes es parcial en JavaScript. Falta revisión independiente del entorno y del ciclo de vida de claves. |
 
-Registro en QuantumShield/custodia-local/informe.json. Repetir con `node --test QuantumShield/custodia-local/pruebas.mjs`. Sin claves reales, garantías de revocación, certificación ni autorización de uso clínico.
+Registro en QuantumShield/custodia-local/informe.json. El informe.json del repositorio se regeneró el 25 dic 2026 UTC con Node 26.12.1. El registro original de la X1 no se ha recuperado. Repetir con `node --test QuantumShield/custodia-local/pruebas.mjs`. Sin claves reales, garantías de revocación, certificación ni autorización de uso clínico.
 
 Referencias de diseño · [Gestión de claves, NIST SP 800-57](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final) · [ML-KEM, FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [GCM, SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final)

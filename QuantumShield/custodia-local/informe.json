@@ -1,0 +1,16 @@
+{
+  "esquema": "QS-ROT-1",
+  "fechaUTC": "2026-12-25T00:28:12.118Z",
+  "node": "v26.12.1",
+  "estado": "aprobado",
+  "archivos": 4,
+  "bytes": 1114173,
+  "exactas": 4,
+  "originalesVigentes": 4,
+  "rechazosCruzados": 8,
+  "rechazosFrase": 2,
+  "fallosSinEntrega": 2,
+  "parDistinto": true,
+  "originalesIntactos": true,
+  "totalMs": 1048.977
+}

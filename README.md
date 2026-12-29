@@ -1,8 +1,14 @@
 # QuantumShield · Fase 15
 
+[Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de quantumshield](https://andres-dlt.github.io/?lang=es&q=quantumshield)
+
 [Abrir bóveda](https://quantumshield-mu.vercel.app/) · [Firmas](https://quantumshield-mu.vercel.app/firmas.html) · [Cliente de ensayo](https://quantumshield-mu.vercel.app/mac.html)
 
 Software experimental para pruebas de interoperabilidad. Usar solo archivos ficticios y conservar los originales. No ha sido auditado para proteger información médica o de producción. El procesamiento de archivos se realiza en el navegador. Para el ensayo de recuperación, verificar el paquete y ejecutar la copia local sin conexión.
+
+## Guía del código
+
+La bóveda se abre desde [`index.html`](index.html), las firmas desde [`firmas.html`](firmas.html) y el ensayo de recuperación desde [`mac.html`](mac.html). Para comprobar la correspondencia con el código de [`QuantumShield/`](QuantumShield/), entra en esa carpeta y ejecuta `npm ci --ignore-scripts`, `npm test` y `npm run comprobar` con Node.js 24. Usa solo archivos ficticios.
 
 ## Desarrollo acumulado
 

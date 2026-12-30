@@ -1,6 +1,8 @@
-# QuantumShield · Fase 15
+# QuantumShield · Demostración de interoperabilidad
 
 [Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de quantumshield](https://andres-dlt.github.io/?lang=es&q=quantumshield)
+
+[Código](#guía-del-código) · [Pruebas](#pruebas-de-código) · [Mac M1](#mac-m1) · [Desarrollo acumulado](#desarrollo-acumulado)
 
 [Abrir bóveda](https://quantumshield-mu.vercel.app/) · [Firmas](https://quantumshield-mu.vercel.app/firmas.html) · [Cliente de ensayo](https://quantumshield-mu.vercel.app/mac.html)
 
@@ -8,7 +10,11 @@ Software experimental para pruebas de interoperabilidad. Usar solo archivos fict
 
 ## Guía del código
 
-La bóveda se abre desde [`index.html`](index.html), las firmas desde [`firmas.html`](firmas.html) y el ensayo de recuperación desde [`mac.html`](mac.html). Para comprobar la correspondencia con el código de [`QuantumShield/`](QuantumShield/), entra en esa carpeta y ejecuta `npm ci --ignore-scripts`, `npm test` y `npm run comprobar` con Node.js 24. Usa solo archivos ficticios.
+La bóveda se abre desde [`index.html`](index.html), las firmas desde [`firmas.html`](firmas.html) y el ensayo de recuperación desde [`mac.html`](mac.html). Para comprobar la correspondencia con el código de [`QuantumShield/`](QuantumShield/), entra en esa carpeta y ejecuta `npm ci --ignore-scripts`, `npm test` y `npm run comprobar` con Node.js 24.7 o posterior. Usa solo archivos ficticios.
+
+### Comprobación práctica
+
+Para distinguir un fallo de la demo de una página desactualizada, ejecuta `npm run comprobar` desde la carpeta `QuantumShield`. Si falla, compara el artefacto publicado con el generado antes de repetir el ensayo. Utiliza únicamente material ficticio.
 
 ## Desarrollo acumulado
 
@@ -20,7 +26,18 @@ La bóveda se abre desde [`index.html`](index.html), las firmas desde [`firmas.h
 
 ## Pruebas de código
 
-En QuantumShield con Node 24.7 o superior ejecutar `npm ci`, `npm test`, `npm run comprobar`, `npm run navegador` y `node fase16.mjs`. GitHub repite estas pruebas en cada cambio, con la página en Chrome, Firefox y WebKit. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. `index.html`, `firmas.html` y `mac.html` funcionan directamente por HTTPS en la dirección propia. `historico.html` se conserva solo como archivo del repositorio.
+Desde la raíz, usa Node.js 24.7 o posterior. El recorrido web usa Google Chrome instalado en el equipo de forma predeterminada. Para usar Firefox o WebKit, ejecuta `npx playwright-core install firefox webkit` después de instalar las dependencias y define `NAVEGADOR` como `firefox` o `webkit` antes de la última prueba.
+
+```sh
+cd QuantumShield
+npm ci --ignore-scripts
+npm test
+npm run comprobar
+node fase16.mjs
+npm run navegador
+```
+
+[GitHub Actions](.github/workflows/pruebas.yml) repite estas pruebas en cada cambio, con la página en Chrome, Firefox y WebKit. Los ensayos utilizan datos desechables. El código histórico conserva componentes de la estación Windows. `index.html`, `firmas.html` y `mac.html` funcionan directamente por HTTPS en la dirección propia. `historico.html` se conserva solo como archivo del repositorio.
 
 ## Mac M1
 

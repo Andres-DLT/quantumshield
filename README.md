@@ -1,10 +1,12 @@
 # QuantumShield · Demostración de interoperabilidad
 
-[Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de quantumshield](https://andres-dlt.github.io/?lang=es&q=quantumshield)
+**[Abrir la bóveda de demostración](https://quantumshield-mu.vercel.app/)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=quantumshield)
+
+Usa únicamente archivos ficticios y conserva los originales. El navegador procesa el archivo localmente. El ensayo de recuperación permite comprobar por separado que el paquete generado pueda volver a abrirse. La demo no está auditada para proteger información real.
 
 [Código](#guía-del-código) · [Pruebas](#pruebas-de-código) · [Mac M1](#mac-m1) · [Desarrollo acumulado](#desarrollo-acumulado)
 
-[Abrir bóveda](https://quantumshield-mu.vercel.app/) · [Firmas](https://quantumshield-mu.vercel.app/firmas.html) · [Cliente de ensayo](https://quantumshield-mu.vercel.app/mac.html)
+[Firmas](https://quantumshield-mu.vercel.app/firmas.html) · [Cliente de ensayo](https://quantumshield-mu.vercel.app/mac.html)
 
 Software experimental para pruebas de interoperabilidad. Usar solo archivos ficticios y conservar los originales. No ha sido auditado para proteger información médica o de producción. El procesamiento de archivos se realiza en el navegador. Para el ensayo de recuperación, verificar el paquete y ejecutar la copia local sin conexión.
 

@@ -1,6 +1,6 @@
 # QuantumShield · Demostración de interoperabilidad
 
-**[Abrir la bóveda de demostración](https://quantumshield-mu.vercel.app/)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=quantumshield)
+**[Abrir la bóveda de demostración](https://quantumshield-mu.vercel.app/)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=quantumshield) · [English guide](README.en.md)
 
 Usa únicamente archivos ficticios y conserva los originales. El navegador procesa el archivo localmente. El ensayo de recuperación permite comprobar por separado que el paquete generado pueda volver a abrirse. La demo no está auditada para proteger información real.
 
